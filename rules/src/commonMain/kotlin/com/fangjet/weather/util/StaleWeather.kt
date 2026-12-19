@@ -104,6 +104,8 @@ fun forecastAsCurrent(
         windDeg = slot.windDeg,
         visibilityMeters = null,
         units = slot.units,
+        // The hour's forecast has no gust, and the old reading's would sit beside newer wind.
+        windGust = null,
     )
 }
 

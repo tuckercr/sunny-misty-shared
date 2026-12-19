@@ -1,6 +1,7 @@
 package com.fangjet.weather.domain
 
 import com.fangjet.weather.util.FeelsLikeBand
+import com.fangjet.weather.util.conditionMainForIcon
 import com.fangjet.weather.util.feelsLikeBand
 import com.fangjet.weather.util.iconCodeAt
 
@@ -19,6 +20,15 @@ fun CurrentWeather.petMoodAt(
     nowEpochSeconds: Long,
     thresholds: PetWeatherThresholds = PetWeatherThresholds.DEFAULT,
 ): PetMood = petMoodFor(conditionMain, iconCodeAt(nowEpochSeconds), units.toCelsius(feelsLike), thresholds)
+
+/**
+ * The pets' mood in the forecast hour [slot], for a briefing planned ahead for it. Same as iOS's
+ * `PetMood.forHour`.
+ */
+fun petMoodForHour(
+    slot: HourlySlot,
+    thresholds: PetWeatherThresholds = PetWeatherThresholds.DEFAULT,
+): PetMood = petMoodFor(conditionMainForIcon(slot.iconCode), slot.iconCode, slot.units.toCelsius(slot.feelsLike), thresholds)
 
 /**
  * Picks the pet mood. Precipitation and storms win over temperature, temperature extremes win over

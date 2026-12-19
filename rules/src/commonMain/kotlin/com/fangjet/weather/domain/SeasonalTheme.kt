@@ -222,16 +222,17 @@ object SeasonalThemes {
         val id: String,
         val dates: DateRuleDto,
         val colors: ColorsDto,
-        val captions: CaptionsDto = CaptionsDto(),
-        val decorations: List<String> = emptyList(),
+        // Null is the same as leaving them out, as on iOS.
+        val captions: CaptionsDto? = null,
+        val decorations: List<String>? = null,
     ) {
         fun toTheme() =
             SeasonalTheme(
                 id = id,
                 dates = dates.toRule(),
                 colors = colors.toColors(),
-                captions = SeasonalTheme.Captions(captions.day, captions.night),
-                decorations = decorations.mapNotNull { name -> SceneDecoration.entries.firstOrNull { it.jsonName == name } }.toSet(),
+                captions = SeasonalTheme.Captions(captions?.day.orEmpty(), captions?.night.orEmpty()),
+                decorations = decorations.orEmpty().mapNotNull { name -> SceneDecoration.entries.firstOrNull { it.jsonName == name } }.toSet(),
             )
     }
 
@@ -284,14 +285,14 @@ object SeasonalThemes {
 
     @Serializable
     private data class CaptionsDto(
-        val day: List<String> = emptyList(),
-        val night: List<String> = emptyList(),
+        val day: List<String>? = null,
+        val night: List<String>? = null,
     )
 
     /** "#F5A94E" to 0xF5A94E. */
     private fun rgb(hex: String): Int {
         val digits = hex.removePrefix("#")
-        require(digits.length == 6) { "Not #RRGGBB: $hex" }
+        require(digits.length == 6 && digits.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) { "Not #RRGGBB: $hex" }
         return digits.toInt(16)
     }
 }

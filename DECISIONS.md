@@ -13,16 +13,16 @@ themes and the review policy. These are the differences, and what the shared cod
 | 4 | Card shown | takes `hasDog` | caller folds the dog into the switch | to decide: an explicit `hasDog` is clearer |
 | 5 | Untimestamped past slots | dropped, by list position | kept, by value | Android's, which its test pins; very old caches only |
 | 6 | `bestTimeEpochSeconds` | none | used for the walk nudge | kept |
-| 7 | Forecast standing in for an old reading | no gust | keeps the old gust | to fix: iOS's is right |
+| 7 | Forecast standing in for an old reading | no gust | keeps the old gust | fixed: no gust, as iOS |
 | 8 | UV line, peak hour without a time | "Peak N today" | "Peak N at <label>" | to decide |
 | 9 | Dust check | rounds PM2.5 and PM10 first | raw values | Android's; edge cases only |
 | 10 | Wet ground unknown | `nil` | `false` | Android's `false`; iOS maps `nil` |
 | 11 | Rain amount rounding | `(v*10).rounded()/10`, `%.1f` | half up on the decimal, locale digits | Android's rounding; each app formats |
-| 12 | Theme JSON `null` captions or decorations | treated as missing | theme skipped | to fix: iOS's keeps the theme |
-| 13 | Theme colour `"#-12345"` | rejected | accepted | to fix: reject |
-| 14 | Pet mood for a forecast hour | `PetMood.forHour` | current reading only | to add `forHour`, for iOS's notifications |
+| 12 | Theme JSON `null` captions or decorations | treated as missing | theme skipped | fixed: kept, as iOS |
+| 13 | Theme colour `"#-12345"` | rejected | accepted | fixed: rejected, as iOS |
+| 14 | Pet mood for a forecast hour | `PetMood.forHour` | current reading only | added: `petMoodForHour` |
 
-Not rule differences, so they stay in the apps: Remote Config parsing of junk numbers and switches
+`DecisionsTest` has a test for each fix. Not rule differences, so they stay in the apps: Remote Config parsing of junk numbers and switches
 (iOS reads them as 0 or false, Android falls back to the default), the review prompt's install date,
 and iOS's debug theme override.
 
