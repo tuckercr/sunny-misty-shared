@@ -1,0 +1,15 @@
+[versions]
+# Kept the same as the Android app (tuckercr/weather-android, gradle/libs.versions.toml).
+kotlin = "2.4.21"
+kotlinxSerialization = "1.12.0"
+kotlinxDatetime = "0.9.0"
+ktlint = "14.2.0"
+
+[libraries]
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
