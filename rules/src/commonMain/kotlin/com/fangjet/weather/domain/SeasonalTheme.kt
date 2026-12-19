@@ -188,6 +188,9 @@ fun sceneAccessories(
 }
 
 object SeasonalThemes {
+    /** The built-in themes, as JSON in Remote Config's schema. */
+    const val BUILT_IN_JSON: String = BUILT_IN_SEASONAL_THEMES_JSON
+
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
