@@ -2,11 +2,10 @@ package com.fangjet.weather.util
 
 import com.fangjet.weather.domain.HourlySlot
 import com.fangjet.weather.domain.WeatherUnits
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class CurrentSlotsTest {
-
     // 2026-01-01T12:00:00Z
     private val noon = 1_767_268_800L
     private val hour = 3_600L
@@ -69,7 +68,8 @@ class CurrentSlotsTest {
         val mixed = listOf(slot(noon - 2 * hour), slot(null), slot(noon - hour), slot(noon + hour))
         assertEquals(
             listOf(null, noon - hour, noon + hour),
-            mixed.fromCurrentSlot(noon).map { it.epochSeconds })
+            mixed.fromCurrentSlot(noon).map { it.epochSeconds },
+        )
     }
 
     @Test

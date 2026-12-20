@@ -1,15 +1,14 @@
 package com.fangjet.weather.domain
 
 import com.fangjet.weather.util.PavementBand
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class WalkAdvisorTest {
-
     @Test
     fun `great when the next slot is dry and comfortable`() {
         val advice = walkAdviceFor(18.0, listOf(slot("3 PM", 18.0, 10), slot("6 PM", 16.0, 80)))
@@ -30,10 +29,11 @@ class WalkAdvisorTest {
 
     @Test
     fun `bad air now points at the first cleaner hour`() {
-        val advice = walkAdviceFor(
-            18.0,
-            listOf(slot("3 PM", 18.0, 0, airBand = 3), slot("4 PM", 18.0, 0, airBand = 4), slot("6 PM", 18.0, 0, airBand = 2)),
-        )
+        val advice =
+            walkAdviceFor(
+                18.0,
+                listOf(slot("3 PM", 18.0, 0, airBand = 3), slot("4 PM", 18.0, 0, airBand = 4), slot("6 PM", 18.0, 0, airBand = 2)),
+            )
         assertEquals(WalkAdvice(WalkRating.BAD_AIR, "6 PM"), advice.withoutCheck())
     }
 
@@ -100,10 +100,11 @@ class WalkAdvisorTest {
 
     @Test
     fun `hot pavement on a mild day means paws hot pointing at the first cooler hour`() {
-        val advice = walkAdviceFor(
-            24.0,
-            listOf(slot("1 PM", 24.0, 0, pavement = 58.0), slot("6 PM", 22.0, 0, pavement = 30.0)),
-        )
+        val advice =
+            walkAdviceFor(
+                24.0,
+                listOf(slot("1 PM", 24.0, 0, pavement = 58.0), slot("6 PM", 22.0, 0, pavement = 30.0)),
+            )
         assertEquals(WalkAdvice(WalkRating.PAWS_HOT, "6 PM", 58.0), advice.withoutCheck())
         assertEquals(WalkReason.Pavement(PavementBand.DANGEROUS), advice?.now?.reason)
         assertEquals(WalkLevel.STAY_IN, advice?.now?.level)
@@ -177,7 +178,8 @@ class WalkAdvisorTest {
         assertEquals(WalkAdvice(WalkRating.GREAT, null), walkAdviceFor(15.0, slots).withoutCheck())
         assertEquals(
             WalkAdvice(WalkRating.OKAY, "10 AM"),
-            walkAdviceFor(15.0, slots, default.copy(walkHoursStart = 9)).withoutCheck())
+            walkAdviceFor(15.0, slots, default.copy(walkHoursStart = 9)).withoutCheck(),
+        )
     }
 
     @Test
@@ -219,7 +221,8 @@ class WalkAdvisorTest {
         // The best slot's start comes along too, for the walk-time notification.
         assertEquals(
             WalkAdvice(WalkRating.OKAY, "6 PM", bestTimeIsTomorrow = false, bestTimeEpochSeconds = noonUtc + 6 * hourSec),
-            advice.withoutCheck())
+            advice.withoutCheck(),
+        )
     }
 
     @Test
@@ -229,7 +232,8 @@ class WalkAdvisorTest {
 
         assertEquals(
             WalkAdvice(WalkRating.OKAY, "7 AM", bestTimeIsTomorrow = true, bestTimeEpochSeconds = noonUtc + 19 * hourSec),
-            advice.withoutCheck())
+            advice.withoutCheck(),
+        )
     }
 
     @Test
@@ -299,11 +303,12 @@ class WalkAdvisorTest {
 
     @Test
     fun `a walk now says when storms arrive`() {
-        val slots = listOf(
-            slot("3 PM", 20.0, 0, epoch = t0),
-            slot("4 PM", 20.0, 10, epoch = t0 + 3600),
-            slot("5 PM", 20.0, 80, epoch = t0 + 7200, icon = "11d"),
-        )
+        val slots =
+            listOf(
+                slot("3 PM", 20.0, 0, epoch = t0),
+                slot("4 PM", 20.0, 10, epoch = t0 + 3600),
+                slot("5 PM", 20.0, 80, epoch = t0 + 7200, icon = "11d"),
+            )
         assertEquals(WalkOutlook.Until(TimeLabel.Slot("5 PM"), WalkChange.STORMS), outlook(slots))
     }
 
@@ -311,10 +316,12 @@ class WalkAdvisorTest {
     fun `a modest chance of rain is maybe and snow is snow`() {
         assertEquals(
             WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.MAYBE_RAIN),
-            outlook(listOf(slot("3 PM", 20.0, 0, epoch = t0), slot("4 PM", 20.0, 40, epoch = t0 + 3600, icon = "10d"))))
+            outlook(listOf(slot("3 PM", 20.0, 0, epoch = t0), slot("4 PM", 20.0, 40, epoch = t0 + 3600, icon = "10d"))),
+        )
         assertEquals(
             WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.SNOW),
-            outlook(listOf(slot("3 PM", 5.0, 0, epoch = t0), slot("4 PM", 5.0, 70, epoch = t0 + 3600, icon = "13d")), feelsLikeC = 5.0))
+            outlook(listOf(slot("3 PM", 5.0, 0, epoch = t0), slot("4 PM", 5.0, 70, epoch = t0 + 3600, icon = "13d")), feelsLikeC = 5.0),
+        )
     }
 
     @Test
@@ -329,14 +336,22 @@ class WalkAdvisorTest {
     @Test
     fun `heat hot pavement cold and bad air later end the window`() {
         val now = slot("3 PM", 20.0, 0, epoch = t0)
-        assertEquals(WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.HEAT), outlook(listOf(now, slot("4 PM", 29.0, 0, epoch = t0 + 3600))))
+        assertEquals(
+            WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.HEAT),
+            outlook(listOf(now, slot("4 PM", 29.0, 0, epoch = t0 + 3600))),
+        )
         assertEquals(
             WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.HOT_PAVEMENT),
-            outlook(listOf(now, slot("4 PM", 22.0, 0, pavement = 48.0, epoch = t0 + 3600))))
-        assertEquals(WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.COLD), outlook(listOf(now, slot("4 PM", 1.0, 0, epoch = t0 + 3600))))
+            outlook(listOf(now, slot("4 PM", 22.0, 0, pavement = 48.0, epoch = t0 + 3600))),
+        )
+        assertEquals(
+            WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.COLD),
+            outlook(listOf(now, slot("4 PM", 1.0, 0, epoch = t0 + 3600))),
+        )
         assertEquals(
             WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.BAD_AIR),
-            outlook(listOf(now, slot("4 PM", 20.0, 0, epoch = t0 + 3600, airBand = 3))))
+            outlook(listOf(now, slot("4 PM", 20.0, 0, epoch = t0 + 3600, airBand = 3))),
+        )
     }
 
     @Test
@@ -414,20 +429,22 @@ class WalkAdvisorTest {
         localHour = hour,
         epochSeconds = epoch,
         // The lowest US index in the band.
-        airQuality = airBand?.let {
-            AirQuality(
-                AirQuality.Scale.US.bandEdges[it]
-                    .toInt() + if (it ==
-                    0
-                ) {
-                    0
-                } else {
-                    1
-                },
-                AirQuality.Scale.US,
-                null,
-            )
-        },
+        airQuality =
+            airBand?.let {
+                AirQuality(
+                    AirQuality.Scale.US.bandEdges[it]
+                        .toInt() +
+                        if (it ==
+                            0
+                        ) {
+                            0
+                        } else {
+                            1
+                        },
+                    AirQuality.Scale.US,
+                    null,
+                )
+            },
     )
 
     /** Test-only: reads the hour from a "3 PM"-style label. */

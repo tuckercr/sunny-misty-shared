@@ -2,12 +2,11 @@ package com.fangjet.weather.domain
 
 import com.fangjet.weather.util.PavementBand
 import com.fangjet.weather.util.WindForce
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 /** Same cases as iOS's WalkCheckTests. */
 class WalkCheckTest {
@@ -165,7 +164,8 @@ class WalkCheckTest {
         assertEquals(WalkLevel.GREAT, check(slot(wind = 19.0), windForceNow = WindForce.GENTLE_BREEZE).level)
         assertEquals(
             WalkRating.DANGER,
-            walkAdviceFor(18.0, listOf(slot(wind = 26.0)), windForceNow = WindForce.HURRICANE)?.rating)
+            walkAdviceFor(18.0, listOf(slot(wind = 26.0)), windForceNow = WindForce.HURRICANE)?.rating,
+        )
     }
 
     @Test
@@ -270,36 +270,38 @@ class WalkCheckTest {
     @Test
     fun `advice for a reading takes now from the reading`() {
         // A hurricane in the reading, under a calm forecast hour: the reading is what's happening.
-        val reading = CurrentWeather(
-            cityName = "Austin",
-            conditionMain = "Clear",
-            description = "Clear sky",
-            iconCode = "01d",
-            temperature = 18.0,
-            feelsLike = 18.0,
-            tempMin = 10.0,
-            tempMax = 20.0,
-            humidityPercent = 50,
-            pressureHpa = 1013,
-            windSpeed = 35.0,
-            windDeg = 90,
-            visibilityMeters = 10_000,
-            cloudPercent = 0,
-            units = WeatherUnits.METRIC,
-        )
+        val reading =
+            CurrentWeather(
+                cityName = "Austin",
+                conditionMain = "Clear",
+                description = "Clear sky",
+                iconCode = "01d",
+                temperature = 18.0,
+                feelsLike = 18.0,
+                tempMin = 10.0,
+                tempMax = 20.0,
+                humidityPercent = 50,
+                pressureHpa = 1013,
+                windSpeed = 35.0,
+                windDeg = 90,
+                visibilityMeters = 10_000,
+                cloudPercent = 0,
+                units = WeatherUnits.METRIC,
+            )
         val start = 1_762_516_800L
-        val day = DayForecast(
-            dateLabel = "Fri, Nov 7",
-            conditionMain = "Clear",
-            description = "clear",
-            iconCode = "01d",
-            temperature = 18.0,
-            feelsLike = 18.0,
-            tempMin = 10.0,
-            tempMax = 20.0,
-            units = WeatherUnits.METRIC,
-            hourlySlots = listOf(slot(epoch = start), slot("4 PM", epoch = start + 3600)),
-        )
+        val day =
+            DayForecast(
+                dateLabel = "Fri, Nov 7",
+                conditionMain = "Clear",
+                description = "clear",
+                iconCode = "01d",
+                temperature = 18.0,
+                feelsLike = 18.0,
+                tempMin = 10.0,
+                tempMax = 20.0,
+                units = WeatherUnits.METRIC,
+                hourlySlots = listOf(slot(epoch = start), slot("4 PM", epoch = start + 3600)),
+            )
         assertEquals(WalkRating.DANGER, walkAdviceForReading(reading, listOf(day), default, start)?.rating)
         assertNull(walkAdviceForReading(reading, emptyList(), default, start))
     }
@@ -309,8 +311,16 @@ class WalkCheckTest {
         assertTrue(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), hasDog = true, walkCardEnabled = true))
         assertFalse(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), hasDog = true, walkCardEnabled = false))
         assertTrue(walkCardShown(WalkAdvice(WalkRating.DANGER, null), hasDog = false, walkCardEnabled = false))
-        assertTrue(walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Hurricane("6 PM")), hasDog = false, walkCardEnabled = false))
-        assertFalse(walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Storms("6 PM")), hasDog = true, walkCardEnabled = false))
+        assertTrue(
+            walkCardShown(
+                WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Hurricane("6 PM")),
+                hasDog = false,
+                walkCardEnabled = false,
+            ),
+        )
+        assertFalse(
+            walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Storms("6 PM")), hasDog = true, walkCardEnabled = false),
+        )
     }
 
     // --- helpers ---
@@ -341,13 +351,14 @@ class WalkCheckTest {
         localHour = if (label == "3 PM") 15 else 16,
         epochSeconds = epoch,
         // The lowest US index in the band.
-        airQuality = airBand?.let {
-            AirQuality(
-                AirQuality.Scale.US.bandEdges[it]
-                    .toInt() + if (it == 0) 0 else 1,
-                AirQuality.Scale.US,
-                pollutant,
-            )
-        },
+        airQuality =
+            airBand?.let {
+                AirQuality(
+                    AirQuality.Scale.US.bandEdges[it]
+                        .toInt() + if (it == 0) 0 else 1,
+                    AirQuality.Scale.US,
+                    pollutant,
+                )
+            },
     )
 }

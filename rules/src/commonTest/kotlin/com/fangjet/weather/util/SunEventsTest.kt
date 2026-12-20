@@ -4,12 +4,11 @@ import com.fangjet.weather.domain.CurrentWeather
 import com.fangjet.weather.domain.DayForecast
 import com.fangjet.weather.domain.HourlySlot
 import com.fangjet.weather.domain.WeatherUnits
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Same cases as iOS's `SunEventsTests`. */
 class SunEventsTest {
-
     // 2024-01-01T00:00:00Z; the slots and sun times here are in UTC.
     private val dayStart = 1_704_067_200L
 
@@ -34,12 +33,13 @@ class SunEventsTest {
 
     @Test
     fun `ones already past or beyond the last hour are left out`() {
-        val events = listOf(
-            // Ten minutes ago, though its hour is still on the strip.
-            SunEvent(sunrise = false, epochSeconds = at(18, 10)),
-            // After the last hour starts, so not between two of them.
-            SunEvent(sunrise = true, epochSeconds = at(22, 30)),
-        )
+        val events =
+            listOf(
+                // Ten minutes ago, though its hour is still on the strip.
+                SunEvent(sunrise = false, epochSeconds = at(18, 10)),
+                // After the last hour starts, so not between two of them.
+                SunEvent(sunrise = true, epochSeconds = at(22, 30)),
+            )
 
         assertEquals(listOf("18", "19", "20", "21", "22"), ids(hourlyStrip(slots(18..22), events, at(18, 20))))
     }
@@ -60,7 +60,8 @@ class SunEventsTest {
     fun `without the forecast's sun times the reading's are used`() {
         assertEquals(
             listOf(SunEvent(sunrise = true, epochSeconds = at(7)), SunEvent(sunrise = false, epochSeconds = at(16))),
-            sunEvents(listOf(day(null, null)), reading(at(7), at(16))))
+            sunEvents(listOf(day(null, null)), reading(at(7), at(16))),
+        )
         // A sunrise that isn't before the sunset isn't a day.
         assertEquals(emptyList<SunEvent>(), sunEvents(emptyList(), reading(at(16), at(16))))
         assertEquals(emptyList<SunEvent>(), sunEvents(emptyList(), reading(null, null)))

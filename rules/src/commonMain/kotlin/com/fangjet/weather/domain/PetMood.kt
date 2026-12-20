@@ -48,14 +48,15 @@ fun petMoodFor(
         "thunderstorm" -> PetMood.STORM
         "snow" -> PetMood.SNOW
         "rain", "drizzle" -> PetMood.RAIN
-        else -> when {
-            feelsLikeC >= thresholds.petHotC -> PetMood.HOT
-            feelsLikeC <= thresholds.petColdC -> PetMood.COLD
-            iconCode.endsWith("n") -> PetMood.NIGHT
-            conditionMain.equals("clear", ignoreCase = true) ->
-                if (feelsLikeBand(feelsLikeC, thresholds) == FeelsLikeBand.WARM) PetMood.SUNNY else PetMood.FAIR
-            else -> PetMood.CLOUDY
-        }
+        else ->
+            when {
+                feelsLikeC >= thresholds.petHotC -> PetMood.HOT
+                feelsLikeC <= thresholds.petColdC -> PetMood.COLD
+                iconCode.endsWith("n") -> PetMood.NIGHT
+                conditionMain.equals("clear", ignoreCase = true) ->
+                    if (feelsLikeBand(feelsLikeC, thresholds) == FeelsLikeBand.WARM) PetMood.SUNNY else PetMood.FAIR
+                else -> PetMood.CLOUDY
+            }
     }
 
 /**

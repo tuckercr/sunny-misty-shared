@@ -33,13 +33,14 @@ fun sunEvents(
     forecast: List<DayForecast>,
     weather: CurrentWeather,
 ): List<SunEvent> {
-    val fromForecast = forecast
-        .flatMap { day ->
-            listOfNotNull(
-                day.sunriseEpoch?.let { SunEvent(sunrise = true, epochSeconds = it) },
-                day.sunsetEpoch?.let { SunEvent(sunrise = false, epochSeconds = it) },
-            )
-        }.sortedBy { it.epochSeconds }
+    val fromForecast =
+        forecast
+            .flatMap { day ->
+                listOfNotNull(
+                    day.sunriseEpoch?.let { SunEvent(sunrise = true, epochSeconds = it) },
+                    day.sunsetEpoch?.let { SunEvent(sunrise = false, epochSeconds = it) },
+                )
+            }.sortedBy { it.epochSeconds }
     if (fromForecast.isNotEmpty()) return fromForecast
     val sunrise = weather.sunriseEpoch ?: return emptyList()
     val sunset = weather.sunsetEpoch ?: return emptyList()
@@ -58,12 +59,13 @@ fun hourlyStrip(
     events: List<SunEvent>,
     nowEpochSeconds: Long,
 ): List<HourlyStripItem> {
-    val before = events
-        .filter { it.epochSeconds > nowEpochSeconds }
-        .mapNotNull { event ->
-            val index = slots.indexOfFirst { slot -> slot.epochSeconds.let { it != null && it >= event.epochSeconds } }
-            if (index > 0) index to event else null
-        }.groupBy({ it.first }, { it.second })
+    val before =
+        events
+            .filter { it.epochSeconds > nowEpochSeconds }
+            .mapNotNull { event ->
+                val index = slots.indexOfFirst { slot -> slot.epochSeconds.let { it != null && it >= event.epochSeconds } }
+                if (index > 0) index to event else null
+            }.groupBy({ it.first }, { it.second })
     return slots.flatMapIndexed { index, slot ->
         before[index].orEmpty().sortedBy { it.epochSeconds }.map { HourlyStripItem.Sun(it) } + HourlyStripItem.Hour(slot)
     }

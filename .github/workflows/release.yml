@@ -1,0 +1,61 @@
+name: Release
+
+# Run by hand with the new version. Publishes the JVM library to GitHub Packages for the Android
+# app, and the XCFramework as a GitHub Release asset for the iOS app's Swift package.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, like 1.0.0'
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - name: Test
+        run: ./gradlew allTests -PrulesVersion=$VERSION
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository -PrulesVersion=$VERSION
+      - name: Build and zip the XCFramework
+        run: |
+          ./gradlew :rules:assembleSunnyMistyRulesReleaseXCFramework -PrulesVersion=$VERSION
+          cd rules/build/XCFrameworks/release
+          zip -qry "$GITHUB_WORKSPACE/SunnyMistyRules.xcframework.zip" SunnyMistyRules.xcframework
+      - name: Tag a commit whose Package.swift points at the zip
+        # main keeps the local-path Package.swift for development; the tag's points at the release
+        # asset, which is what the iOS app resolves.
+        run: |
+          CHECKSUM=$(swift package compute-checksum SunnyMistyRules.xcframework.zip)
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/SunnyMistyRules.xcframework.zip"
+          python3 - "$URL" "$CHECKSUM" <<'PY'
+          import re, sys
+          url, checksum = sys.argv[1], sys.argv[2]
+          s = open("Package.swift").read()
+          s = re.sub(r'path: "[^"]+"', f'url: "{url}",\n            checksum: "{checksum}"', s)
+          open("Package.swift", "w").write(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release: $VERSION"
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "v$VERSION" SunnyMistyRules.xcframework.zip --title "$VERSION" --generate-notes

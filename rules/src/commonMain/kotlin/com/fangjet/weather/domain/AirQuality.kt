@@ -72,15 +72,16 @@ data class AirQuality(
             for ((pollutant, value) in pollutants) {
                 if (value != null && value > (main?.second ?: Int.MIN_VALUE)) main = pollutant to value
             }
-            val pollutant = main?.first?.let {
-                if (it == Pollutant.FINE_PARTICLES &&
-                    isDusty(pm25, pm10)
-                ) {
-                    Pollutant.COARSE_PARTICLES
-                } else {
-                    it
+            val pollutant =
+                main?.first?.let {
+                    if (it == Pollutant.FINE_PARTICLES &&
+                        isDusty(pm25, pm10)
+                    ) {
+                        Pollutant.COARSE_PARTICLES
+                    } else {
+                        it
+                    }
                 }
-            }
             return AirQuality(index, scale, pollutant)
         }
 

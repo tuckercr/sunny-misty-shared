@@ -109,7 +109,6 @@ data class WalkFactor(
 data class WalkCheck private constructor(
     val factors: List<WalkFactor>,
 ) {
-
     /** Great when nothing's in the way, otherwise the worst factor's level. */
     val level: WalkLevel get() = factors.firstOrNull()?.level ?: WalkLevel.GREAT
 
@@ -271,23 +270,25 @@ private fun precipitation(
     conditionNow: String?,
     t: PetWeatherThresholds,
 ): Pair<WalkReason, WalkLevel>? {
-    val now = when (conditionNow?.lowercase()) {
-        "thunderstorm" -> WalkReason.Storms(likely = true) to WalkLevel.STAY_IN
-        "snow" -> WalkReason.Snow(likely = true) to WalkLevel.WAIT
-        "rain", "drizzle" -> WalkReason.Rain(likely = true) to WalkLevel.WAIT
-        else -> null
-    }
+    val now =
+        when (conditionNow?.lowercase()) {
+            "thunderstorm" -> WalkReason.Storms(likely = true) to WalkLevel.STAY_IN
+            "snow" -> WalkReason.Snow(likely = true) to WalkLevel.WAIT
+            "rain", "drizzle" -> WalkReason.Rain(likely = true) to WalkLevel.WAIT
+            else -> null
+        }
     val chance = slot.shownRainChance
     val likely = chance >= LIKELY_RAIN_CHANCE
-    val forecast = if (chance < t.maxRainChancePercent) {
-        null
-    } else {
-        when (slot.iconCode.take(2)) {
-            "11" -> WalkReason.Storms(likely) to if (likely) WalkLevel.STAY_IN else WalkLevel.WAIT
-            "13" -> WalkReason.Snow(likely) to WalkLevel.WAIT
-            else -> WalkReason.Rain(likely) to WalkLevel.WAIT
+    val forecast =
+        if (chance < t.maxRainChancePercent) {
+            null
+        } else {
+            when (slot.iconCode.take(2)) {
+                "11" -> WalkReason.Storms(likely) to if (likely) WalkLevel.STAY_IN else WalkLevel.WAIT
+                "13" -> WalkReason.Snow(likely) to WalkLevel.WAIT
+                else -> WalkReason.Rain(likely) to WalkLevel.WAIT
+            }
         }
-    }
     return if (now != null && (forecast == null || forecast.second <= now.second)) now else forecast
 }
 

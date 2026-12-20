@@ -4,13 +4,12 @@ import com.fangjet.weather.domain.HourlySlot
 import com.fangjet.weather.domain.LIKELY_RAIN_CHANCE
 import com.fangjet.weather.domain.RainOutlookSettings
 import com.fangjet.weather.domain.WeatherUnits
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.Test
 
 class RainOutlookTest {
-
     private val defaults = RainOutlookSettings()
 
     /** One slot per chance, from 3 PM, each with [mm] of rain. */
@@ -239,5 +238,4 @@ class RainOutlookTest {
         assertEquals(RainAmount(0.01, 2), RainBar("4 PM", 70, 0.254).amountShown(WeatherUnits.IMPERIAL))
         assertEquals(RainAmount(0.1, 1), RainBar("4 PM", 70, 2.54).amountShown(WeatherUnits.IMPERIAL))
     }
-
 }

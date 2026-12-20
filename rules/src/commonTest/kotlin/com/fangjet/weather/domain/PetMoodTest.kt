@@ -1,36 +1,37 @@
 package com.fangjet.weather.domain
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class PetMoodTest {
     @Test
     fun `the reading's mood goes day or night by the clock as the hero and the notifications show it`() {
         // A clear reading taken at noon UTC, still cached at 10 PM: the night pets.
         val noon = 1_704_067_200L + 12 * 3600
-        val reading = CurrentWeather(
-            cityName = "London",
-            conditionMain = "Clear",
-            description = "clear sky",
-            iconCode = "01d",
-            temperature = 15.0,
-            feelsLike = 15.0,
-            tempMin = 10.0,
-            tempMax = 18.0,
-            humidityPercent = 50,
-            pressureHpa = 1013,
-            windSpeed = 3.0,
-            windDeg = 180,
-            visibilityMeters = 10000,
-            cloudPercent = 0,
-            units = WeatherUnits.METRIC,
-            sunriseEpoch = noon - 5 * 3600,
-            sunsetEpoch = noon + 5 * 3600,
-            utcOffsetSeconds = 0,
-            observedAtEpochSeconds = noon,
-        )
+        val reading =
+            CurrentWeather(
+                cityName = "London",
+                conditionMain = "Clear",
+                description = "clear sky",
+                iconCode = "01d",
+                temperature = 15.0,
+                feelsLike = 15.0,
+                tempMin = 10.0,
+                tempMax = 18.0,
+                humidityPercent = 50,
+                pressureHpa = 1013,
+                windSpeed = 3.0,
+                windDeg = 180,
+                visibilityMeters = 10000,
+                cloudPercent = 0,
+                units = WeatherUnits.METRIC,
+                sunriseEpoch = noon - 5 * 3600,
+                sunsetEpoch = noon + 5 * 3600,
+                utcOffsetSeconds = 0,
+                observedAtEpochSeconds = noon,
+            )
 
         assertEquals(PetMood.NIGHT, reading.petMoodAt(noon + 10 * 3600))
     }
@@ -101,5 +102,4 @@ class PetMoodTest {
     }
 
     private val walkWords = Regex("walk|stroll|paws|dog", RegexOption.IGNORE_CASE)
-
 }

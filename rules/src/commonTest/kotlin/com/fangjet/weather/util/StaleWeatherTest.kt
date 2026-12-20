@@ -1,18 +1,17 @@
 package com.fangjet.weather.util
 
-import kotlinx.datetime.DayOfWeek
 import com.fangjet.weather.domain.CurrentWeather
 import com.fangjet.weather.domain.DayForecast
 import com.fangjet.weather.domain.HourlySlot
 import com.fangjet.weather.domain.WeatherUnits
+import kotlinx.datetime.DayOfWeek
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class StaleWeatherTest {
-
     // 2026-01-01T12:00:00Z
     private val noon = 1_767_268_800L
     private val hour = 3_600L
@@ -41,12 +40,13 @@ class StaleWeatherTest {
     @Test
     fun `a night reading from the evening before shows day after sunrise`() {
         // Taken at 22:00 the day before, with that day's sunrise and sunset.
-        val reading = weather(
-            observedAt = noon - 14 * hour,
-            iconCode = "04n",
-            sunrise = noon - 29 * hour,
-            sunset = noon - 19 * hour,
-        )
+        val reading =
+            weather(
+                observedAt = noon - 14 * hour,
+                iconCode = "04n",
+                sunrise = noon - 29 * hour,
+                sunset = noon - 19 * hour,
+            )
 
         assertEquals("04n", reading.iconCodeAt(noon - 6 * hour))
         assertEquals("04d", reading.iconCodeAt(noon))
@@ -67,21 +67,23 @@ class StaleWeatherTest {
     @Test
     fun `day and night go by the city's own clock`() {
         // UTC+10: sunrise 06:00 and sunset 18:00 local are 20:00 the day before and 08:00 UTC.
-        val reading = weather(
-            observedAt = noon - 7 * hour,
-            sunrise = noon - 16 * hour,
-            sunset = noon - 4 * hour,
-            offset = 10 * 3600,
-        )
+        val reading =
+            weather(
+                observedAt = noon - 7 * hour,
+                sunrise = noon - 16 * hour,
+                sunset = noon - 4 * hour,
+                offset = 10 * 3600,
+            )
 
         assertEquals("01n", reading.iconCodeAt(noon - 2 * hour))
     }
 
     @Test
     fun `the forecast hour in progress stands in for an old reading`() {
-        val forecast = listOf(
-            day(tempMin = 2.0, tempMax = 9.0, slots = listOf(slot(noon, 5.0, "04d"), slot(noon + hour, 7.0, "10d"))),
-        )
+        val forecast =
+            listOf(
+                day(tempMin = 2.0, tempMax = 9.0, slots = listOf(slot(noon, 5.0, "04d"), slot(noon + hour, 7.0, "10d"))),
+            )
 
         val now = weather(observedAt = noon - 20 * hour)
         val shown = forecastAsCurrent(now, forecast, nowEpochSeconds = noon + hour + 10 * 60)!!
@@ -135,12 +137,13 @@ class StaleWeatherTest {
     fun `sun times from an earlier day move onto today`() {
         // Cached yesterday evening with yesterday's sun (07:00 and 16:30, UTC), shown at 10:00 today.
         val dayStart = noon - 12 * hour
-        val reading = weather(
-            observedAt = dayStart - 3 * hour,
-            iconCode = "01n",
-            sunrise = dayStart - 24 * hour + 7 * hour,
-            sunset = dayStart - 24 * hour + 16 * hour + 1800,
-        )
+        val reading =
+            weather(
+                observedAt = dayStart - 3 * hour,
+                iconCode = "01n",
+                sunrise = dayStart - 24 * hour + 7 * hour,
+                sunset = dayStart - 24 * hour + 16 * hour + 1800,
+            )
         val moved = reading.withSunTimesToday(dayStart + 10 * hour)
 
         assertEquals(dayStart + 7 * hour, moved.sunriseEpoch)

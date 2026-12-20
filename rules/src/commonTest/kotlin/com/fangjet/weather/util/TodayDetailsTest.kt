@@ -4,14 +4,13 @@ import com.fangjet.weather.domain.HourlySlot
 import com.fangjet.weather.domain.PetWeatherThresholds
 import com.fangjet.weather.domain.TodayTileSwitches
 import com.fangjet.weather.domain.WeatherUnits
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class TodayDetailsTest {
-
     @Test
     fun `visibility bands`() {
         assertEquals(VisibilityBand.EXCELLENT, visibilityBand(10_000))
@@ -109,15 +108,16 @@ class TodayDetailsTest {
 
     @Test
     fun `pavement bands sit on five paws`() {
-        val steps = mapOf(
-            PavementBand.ICY to 0,
-            PavementBand.FREEZING to 0,
-            PavementBand.SAFE to 1,
-            PavementBand.PAVEMENT_OK to 1,
-            PavementBand.WARM to 2,
-            PavementBand.TOO_HOT to 3,
-            PavementBand.DANGEROUS to 4,
-        )
+        val steps =
+            mapOf(
+                PavementBand.ICY to 0,
+                PavementBand.FREEZING to 0,
+                PavementBand.SAFE to 1,
+                PavementBand.PAVEMENT_OK to 1,
+                PavementBand.WARM to 2,
+                PavementBand.TOO_HOT to 3,
+                PavementBand.DANGEROUS to 4,
+            )
         steps.forEach { (band, step) -> assertEquals(step, band.pawScaleStep, message = band.name) }
     }
 

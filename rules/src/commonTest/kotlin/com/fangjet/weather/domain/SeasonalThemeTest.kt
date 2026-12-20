@@ -4,11 +4,11 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.toInstant
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class SeasonalThemeTest {
     private val shipped = SeasonalThemes.parse(SeasonalThemes.BUILT_IN_JSON)!!
@@ -33,7 +33,8 @@ class SeasonalThemeTest {
         val halloween = shipped.first()
         assertEquals(
             setOf(SceneDecoration.BATS, SceneDecoration.WITCH_HAT, SceneDecoration.BANDANA, SceneDecoration.JACK_O_LANTERN),
-            halloween.decorations)
+            halloween.decorations,
+        )
         assertEquals(0xC25E00, halloween.colors.tileHeaderLight)
         assertEquals(0xF5A94E, halloween.colors.tileHeaderDark)
     }
@@ -48,7 +49,8 @@ class SeasonalThemeTest {
         assertEquals("Sunny is on crumb patrol under the table.", thanksgiving.caption(night = false, date = LocalDate(2026, 11, 26)))
         assertEquals(
             "Too full to move. Misty is napping on the coats.",
-            thanksgiving.caption(night = true, date = LocalDate(2026, 11, 26)))
+            thanksgiving.caption(night = true, date = LocalDate(2026, 11, 26)),
+        )
     }
 
     @Test
@@ -122,10 +124,11 @@ class SeasonalThemeTest {
 
     @Test
     fun `a theme this version can't read is skipped and the others kept`() {
-        val easter = json
-            .replace("\"halloween\"", "\"easter\"")
-            .replace("\"fixed\"", "\"easterSunday\"")
-            .removeSurrounding("[", "]")
+        val easter =
+            json
+                .replace("\"halloween\"", "\"easter\"")
+                .replace("\"fixed\"", "\"easterSunday\"")
+                .removeSurrounding("[", "]")
         val list = "[$easter, ${json.removeSurrounding("[", "]")}]"
 
         assertEquals(listOf("halloween"), SeasonalThemes.parse(list)?.map { it.id })

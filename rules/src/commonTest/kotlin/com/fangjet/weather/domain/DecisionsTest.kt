@@ -29,18 +29,40 @@ class DecisionsTest {
 
     @Test
     fun `7 the forecast standing in for an old reading has no gust`() {
-        val old = CurrentWeather(
-            cityName = "Knoxville", conditionMain = "Clear", description = "clear", iconCode = "01d",
-            temperature = 10.0, feelsLike = 10.0, tempMin = 5.0, tempMax = 15.0, humidityPercent = 50,
-            pressureHpa = 1015, windSpeed = 3.0, windDeg = 0, visibilityMeters = 10_000, cloudPercent = 0,
-            units = WeatherUnits.METRIC, utcOffsetSeconds = 0, observedAtEpochSeconds = 1_000_000L - 4 * 3600,
-            windGust = 20.0,
-        )
-        val day = DayForecast(
-            dateLabel = "Mon", conditionMain = "Rain", description = "rain", iconCode = "10d",
-            temperature = 15.0, feelsLike = 15.0, tempMin = 10.0, tempMax = 18.0, units = WeatherUnits.METRIC,
-            hourlySlots = listOf(slot(epoch = 1_000_000L - 600)),
-        )
+        val old =
+            CurrentWeather(
+                cityName = "Knoxville",
+                conditionMain = "Clear",
+                description = "clear",
+                iconCode = "01d",
+                temperature = 10.0,
+                feelsLike = 10.0,
+                tempMin = 5.0,
+                tempMax = 15.0,
+                humidityPercent = 50,
+                pressureHpa = 1015,
+                windSpeed = 3.0,
+                windDeg = 0,
+                visibilityMeters = 10_000,
+                cloudPercent = 0,
+                units = WeatherUnits.METRIC,
+                utcOffsetSeconds = 0,
+                observedAtEpochSeconds = 1_000_000L - 4 * 3600,
+                windGust = 20.0,
+            )
+        val day =
+            DayForecast(
+                dateLabel = "Mon",
+                conditionMain = "Rain",
+                description = "rain",
+                iconCode = "10d",
+                temperature = 15.0,
+                feelsLike = 15.0,
+                tempMin = 10.0,
+                tempMax = 18.0,
+                units = WeatherUnits.METRIC,
+                hourlySlots = listOf(slot(epoch = 1_000_000L - 600)),
+            )
         val shown = assertNotNull(forecastAsCurrent(old, listOf(day), 1_000_000L))
         assertNull(shown.windGust)
     }
@@ -80,11 +102,25 @@ class DecisionsTest {
 
     @Test
     fun `8 a UV peak from an hour without a time is today's`() {
-        val untimed = HourlySlot(
-            timeLabel = "1 PM", iconCode = "01d", description = "clear", temperature = 25.0, feelsLike = 25.0,
-            windSpeed = 1.0, windDeg = 0, humidity = 40, pressure = 1015, units = WeatherUnits.METRIC, uvIndex = 8.2,
+        val untimed =
+            HourlySlot(
+                timeLabel = "1 PM",
+                iconCode = "01d",
+                description = "clear",
+                temperature = 25.0,
+                feelsLike = 25.0,
+                windSpeed = 1.0,
+                windDeg = 0,
+                humidity = 40,
+                pressure = 1015,
+                units = WeatherUnits.METRIC,
+                uvIndex = 8.2,
+            )
+        assertEquals(
+            com.fangjet.weather.util.UvLine
+                .PeakToday(8),
+            com.fangjet.weather.util
+                .uvLine(untimed, 0L, hasDog = true),
         )
-        assertEquals(com.fangjet.weather.util.UvLine.PeakToday(8), com.fangjet.weather.util.uvLine(untimed, 0L, hasDog = true))
     }
-
 }

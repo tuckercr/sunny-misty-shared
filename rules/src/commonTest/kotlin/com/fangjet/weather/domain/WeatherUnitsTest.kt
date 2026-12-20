@@ -1,10 +1,9 @@
 package com.fangjet.weather.domain
 
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class WeatherUnitsTest {
-
     @Test
     fun `converts to and from celsius`() {
         assertEquals(0.0, WeatherUnits.IMPERIAL.toCelsius(32.0), 0.001)
@@ -13,5 +12,4 @@ class WeatherUnitsTest {
         assertEquals(212.0, WeatherUnits.IMPERIAL.fromCelsius(100.0), 0.001)
         assertEquals(-4.0, WeatherUnits.METRIC.fromCelsius(-4.0), 0.001)
     }
-
 }

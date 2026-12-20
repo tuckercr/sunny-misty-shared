@@ -107,11 +107,12 @@ fun CurrentWeather.withRainNow(
     if (isPrecipitating(conditionMain)) return this
     val quarter = quarterNow(forecast, nowEpochSeconds)?.takeIf { it.wet } ?: return this
     val snow = quarter.snowfallCm > 0
-    val amount = when {
-        quarter.precipitationMm <= LIGHT_MM_PER_QUARTER -> "light"
-        quarter.precipitationMm <= MODERATE_MM_PER_QUARTER -> "moderate"
-        else -> "heavy"
-    }
+    val amount =
+        when {
+            quarter.precipitationMm <= LIGHT_MM_PER_QUARTER -> "light"
+            quarter.precipitationMm <= MODERATE_MM_PER_QUARTER -> "moderate"
+            else -> "heavy"
+        }
     return copy(
         conditionMain = if (snow) "Snow" else "Rain",
         description = "$amount ${if (snow) "snow" else "rain"}",

@@ -2,17 +2,17 @@ package com.fangjet.weather.domain
 
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.Test
 
 class HourlySlotTest {
-
     // As the app's own (WeatherNetworkModule), which reads the cache.
-    private val json = Json {
-        ignoreUnknownKeys = true
-        coerceInputValues = true
-    }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
 
     @Test
     fun `a forecast cached before rain amounts decodes with none`() {
@@ -24,11 +24,12 @@ class HourlySlotTest {
             "feelsLike":11.0,"windSpeed":3.0,"windDeg":200,"humidity":80,"pressure":1008,"units":"METRIC",
             "precipitationChance":70,"localHour":16,"epochSeconds":1704124800}],"precipitationChance":70}]"""
 
-        val slot = json
-            .decodeFromString(ListSerializer(DayForecast.serializer()), old)
-            .single()
-            .hourlySlots
-            .single()
+        val slot =
+            json
+                .decodeFromString(ListSerializer(DayForecast.serializer()), old)
+                .single()
+                .hourlySlots
+                .single()
 
         assertNull(slot.precipitationMm)
         assertEquals(70, slot.precipitationChance)

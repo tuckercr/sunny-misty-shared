@@ -1,10 +1,10 @@
 package com.fangjet.weather.util
 
+import com.fangjet.weather.domain.CurrentWeather
+import com.fangjet.weather.domain.DayForecast
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.minus
-import com.fangjet.weather.domain.CurrentWeather
-import com.fangjet.weather.domain.DayForecast
 
 /**
  * How old cached current conditions can be and still be shown as "now" when a refresh fails.
@@ -79,10 +79,11 @@ fun forecastAsCurrent(
     forecast: List<DayForecast>,
     nowEpochSeconds: Long,
 ): CurrentWeather? {
-    val slots = forecast
-        .flatMap { day -> day.hourlySlots.map { day to it } }
-        .filter { (_, slot) -> slot.epochSeconds != null }
-        .sortedBy { (_, slot) -> slot.epochSeconds }
+    val slots =
+        forecast
+            .flatMap { day -> day.hourlySlots.map { day to it } }
+            .filter { (_, slot) -> slot.epochSeconds != null }
+            .sortedBy { (_, slot) -> slot.epochSeconds }
     val index = slots.indexOfLast { (_, slot) -> slot.epochSeconds!! <= nowEpochSeconds }
     if (index < 0) return null
     val (day, slot) = slots[index]

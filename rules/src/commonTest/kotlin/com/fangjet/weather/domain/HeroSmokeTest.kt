@@ -1,8 +1,8 @@
 package com.fangjet.weather.domain
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.Test
 
 /** When the hero is drawn smoky. Same cases as iOS's HeroSmokeTests. */
 class HeroSmokeTest {
@@ -36,10 +36,11 @@ class HeroSmokeTest {
 
     @Test
     fun findsTheSmokeBehindAWorseReason() {
-        val stormy = walk(
-            WalkFactor(WalkReason.Storms(likely = true), WalkLevel.STAY_IN),
-            air(3, AirQuality.Pollutant.FINE_PARTICLES, WalkLevel.POTTY_ONLY),
-        )
+        val stormy =
+            walk(
+                WalkFactor(WalkReason.Storms(likely = true), WalkLevel.STAY_IN),
+                air(3, AirQuality.Pollutant.FINE_PARTICLES, WalkLevel.POTTY_ONLY),
+            )
         assertEquals(HeroSmoke.HAZE, heroSmoke(stormy, "Thunderstorm"))
     }
 

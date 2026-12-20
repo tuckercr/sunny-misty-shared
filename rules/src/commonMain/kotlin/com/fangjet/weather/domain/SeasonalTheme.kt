@@ -174,16 +174,18 @@ fun sceneAccessories(
     decorations: Set<SceneDecoration>,
     dark: Boolean,
 ): Set<PetAccessory> {
-    val costumes = buildSet {
-        if (!dark && SceneDecoration.WITCH_HAT in decorations) add(PetAccessory.MISTY_WITCH_HAT)
-        if (!dark && SceneDecoration.BANDANA in decorations) add(PetAccessory.SUNNY_BANDANA)
-    }
-    val moodOwn = when (mood) {
-        PetMood.RAIN -> listOf(PetAccessory.UMBRELLA)
-        PetMood.SUNNY -> listOf(PetAccessory.SUNNY_SUNGLASSES)
-        PetMood.SNOW, PetMood.COLD -> listOf(PetAccessory.SUNNY_SCARF, PetAccessory.MISTY_SCARF)
-        else -> emptyList()
-    }
+    val costumes =
+        buildSet {
+            if (!dark && SceneDecoration.WITCH_HAT in decorations) add(PetAccessory.MISTY_WITCH_HAT)
+            if (!dark && SceneDecoration.BANDANA in decorations) add(PetAccessory.SUNNY_BANDANA)
+        }
+    val moodOwn =
+        when (mood) {
+            PetMood.RAIN -> listOf(PetAccessory.UMBRELLA)
+            PetMood.SUNNY -> listOf(PetAccessory.SUNNY_SUNGLASSES)
+            PetMood.SNOW, PetMood.COLD -> listOf(PetAccessory.SUNNY_SCARF, PetAccessory.MISTY_SCARF)
+            else -> emptyList()
+        }
     return costumes + moodOwn.filter { own -> costumes.none { it.pet == own.pet && it.spot == own.spot } }
 }
 
@@ -201,9 +203,10 @@ object SeasonalThemes {
      */
     fun parse(text: String): List<SeasonalTheme>? {
         val entries = runCatching { json.decodeFromString<List<JsonElement>>(text) }.getOrNull() ?: return null
-        val themes = entries.mapNotNull { entry ->
-            runCatching { json.decodeFromJsonElement<ThemeDto>(entry).toTheme() }.getOrNull()
-        }
+        val themes =
+            entries.mapNotNull { entry ->
+                runCatching { json.decodeFromJsonElement<ThemeDto>(entry).toTheme() }.getOrNull()
+            }
         return themes.takeUnless { it.isEmpty() && entries.isNotEmpty() }
     }
 
@@ -232,7 +235,12 @@ object SeasonalThemes {
                 dates = dates.toRule(),
                 colors = colors.toColors(),
                 captions = SeasonalTheme.Captions(captions?.day.orEmpty(), captions?.night.orEmpty()),
-                decorations = decorations.orEmpty().mapNotNull { name -> SceneDecoration.entries.firstOrNull { it.jsonName == name } }.toSet(),
+                decorations =
+                    decorations
+                        .orEmpty()
+                        .mapNotNull { name ->
+                            SceneDecoration.entries.firstOrNull { it.jsonName == name }
+                        }.toSet(),
             )
     }
 

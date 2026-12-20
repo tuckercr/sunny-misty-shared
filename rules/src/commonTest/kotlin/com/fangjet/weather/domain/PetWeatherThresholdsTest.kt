@@ -1,10 +1,9 @@
 package com.fangjet.weather.domain
 
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class PetWeatherThresholdsTest {
-
     private val default = PetWeatherThresholds.DEFAULT
 
     @Test
@@ -20,7 +19,8 @@ class PetWeatherThresholdsTest {
                 petHotC = 30.0,
                 petColdC = 0.0,
             ),
-            default)
+            default,
+        )
     }
 
     @Test
@@ -30,16 +30,17 @@ class PetWeatherThresholdsTest {
 
     @Test
     fun `in-range values are used including the range ends`() {
-        val t = PetWeatherThresholds.validated(
-            hotPavementC = 40.0,
-            maxRainChancePercent = 100,
-            comfortMinC = -20.0,
-            comfortMaxC = 40.0,
-            walkHoursStart = 0,
-            walkHoursEnd = 23,
-            petHotC = 45.0,
-            petColdC = -20.0,
-        )
+        val t =
+            PetWeatherThresholds.validated(
+                hotPavementC = 40.0,
+                maxRainChancePercent = 100,
+                comfortMinC = -20.0,
+                comfortMaxC = 40.0,
+                walkHoursStart = 0,
+                walkHoursEnd = 23,
+                petHotC = 45.0,
+                petColdC = -20.0,
+            )
 
         // A hot-pavement limit of 40 moves the default warm limit (40) to 7 below it.
         assertEquals(PetWeatherThresholds(40.0, 100, -20.0, 40.0, 0, 23, 45.0, -20.0, warmPavementC = 33.0), t)
@@ -61,11 +62,12 @@ class PetWeatherThresholdsTest {
 
     @Test
     fun `non-finite values fall back to the defaults`() {
-        val t = PetWeatherThresholds.validated(
-            hotPavementC = Double.NaN,
-            comfortMinC = Double.NEGATIVE_INFINITY,
-            petHotC = Double.POSITIVE_INFINITY,
-        )
+        val t =
+            PetWeatherThresholds.validated(
+                hotPavementC = Double.NaN,
+                comfortMinC = Double.NEGATIVE_INFINITY,
+                petHotC = Double.POSITIVE_INFINITY,
+            )
 
         assertEquals(default, t)
     }
@@ -107,10 +109,12 @@ class PetWeatherThresholdsTest {
         // range check first (cold 25 -> 0) before the pair check runs.
         assertEquals(
             PetWeatherThresholds(petHotC = 20.0, petColdC = 10.0),
-            PetWeatherThresholds.validated(petHotC = 20.0, petColdC = 10.0))
+            PetWeatherThresholds.validated(petHotC = 20.0, petColdC = 10.0),
+        )
         assertEquals(
             PetWeatherThresholds(petHotC = 20.0, petColdC = 0.0),
-            PetWeatherThresholds.validated(petHotC = 20.0, petColdC = 25.0))
+            PetWeatherThresholds.validated(petHotC = 20.0, petColdC = 25.0),
+        )
     }
 
     @Test

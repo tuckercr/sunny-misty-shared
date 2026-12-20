@@ -106,11 +106,12 @@ fun rainOutlook(
     // The first hour with the highest chance.
     val peak = chances.indexOf(chances.max())
     val peakHour = window[peak].timeLabel.takeIf { peak > 0 }
-    val headline = when {
-        nextRain != null -> RainOutlookHeadline.NextRain(nextRain)
-        chances[peak] >= LIKELY_RAIN_CHANCE -> RainOutlookHeadline.Likely(peakHour)
-        else -> RainOutlookHeadline.Chance(peakHour)
-    }
+    val headline =
+        when {
+            nextRain != null -> RainOutlookHeadline.NextRain(nextRain)
+            chances[peak] >= LIKELY_RAIN_CHANCE -> RainOutlookHeadline.Likely(peakHour)
+            else -> RainOutlookHeadline.Chance(peakHour)
+        }
     return RainOutlook(
         headline = headline,
         lastWetHour = window[lastWet].timeLabel,

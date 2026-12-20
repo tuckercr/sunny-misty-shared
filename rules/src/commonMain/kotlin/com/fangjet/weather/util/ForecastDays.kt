@@ -1,12 +1,12 @@
 package com.fangjet.weather.util
 
+import com.fangjet.weather.domain.CurrentWeather
+import com.fangjet.weather.domain.DayForecast
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DayOfWeekNames
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
-import com.fangjet.weather.domain.CurrentWeather
-import com.fangjet.weather.domain.DayForecast
 
 // Today's forecast and its high and low, as the screen and the notifications both find them. Same
 // as iOS's `isDay(of:in:)` and `TodayDetails.highLow`.

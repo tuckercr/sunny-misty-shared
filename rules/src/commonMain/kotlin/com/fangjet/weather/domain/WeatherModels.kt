@@ -48,11 +48,12 @@ data class CurrentWeather(
      * which is right for "My Location" and closer than UTC for most saved cities.
      */
     val offsetSeconds: Int
-        get() = utcOffsetSeconds
-            ?: Clock.System
-                .now()
-                .offsetIn(TimeZone.currentSystemDefault())
-                .totalSeconds
+        get() =
+            utcOffsetSeconds
+                ?: Clock.System
+                    .now()
+                    .offsetIn(TimeZone.currentSystemDefault())
+                    .totalSeconds
 }
 
 /** A single 3-hour forecast slot used in the day-detail hourly breakdown. */

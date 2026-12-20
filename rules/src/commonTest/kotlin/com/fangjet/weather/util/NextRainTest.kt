@@ -1,11 +1,10 @@
 package com.fangjet.weather.util
 
 import com.fangjet.weather.domain.QuarterHour
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class NextRainTest {
-
     private val start = 1_704_067_200L // a quarter-hour boundary
 
     private fun quarters(

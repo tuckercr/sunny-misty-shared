@@ -3,8 +3,8 @@ package com.fangjet.weather.domain
 import com.fangjet.weather.domain.AirQuality.Pollutant
 import com.fangjet.weather.domain.AirQuality.Scale
 import kotlinx.serialization.json.Json
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class AirQualityTest {
     private fun us(index: Int) = AirQuality(index, Scale.US, null)
@@ -17,14 +17,16 @@ class AirQualityTest {
     fun `US bands change above each breakpoint`() {
         assertEquals(
             listOf(0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
-            listOf(0, 50, 51, 100, 101, 150, 151, 200, 201, 300, 301, 500).map { us(it).band })
+            listOf(0, 50, 51, 100, 101, 150, 151, 200, 201, 300, 301, 500).map { us(it).band },
+        )
     }
 
     @Test
     fun `European bands change every twenty`() {
         assertEquals(
             listOf(0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5),
-            listOf(0, 20, 21, 40, 41, 60, 61, 80, 81, 100, 101).map { european(it).band })
+            listOf(0, 20, 21, 40, 41, 60, 61, 80, 81, 100, 101).map { european(it).band },
+        )
     }
 
     @Test
@@ -54,19 +56,20 @@ class AirQualityTest {
 
     @Test
     fun `air quality is cached with the forecast`() {
-        val slot = HourlySlot(
-            "1 AM",
-            "01n",
-            "clear",
-            10.0,
-            10.0,
-            1.0,
-            0,
-            50,
-            1013,
-            WeatherUnits.METRIC,
-            airQuality = AirQuality(120, Scale.EUROPEAN, Pollutant.OZONE),
-        )
+        val slot =
+            HourlySlot(
+                "1 AM",
+                "01n",
+                "clear",
+                10.0,
+                10.0,
+                1.0,
+                0,
+                50,
+                1013,
+                WeatherUnits.METRIC,
+                airQuality = AirQuality(120, Scale.EUROPEAN, Pollutant.OZONE),
+            )
 
         assertEquals(slot, json.decodeFromString(HourlySlot.serializer(), json.encodeToString(HourlySlot.serializer(), slot)))
     }

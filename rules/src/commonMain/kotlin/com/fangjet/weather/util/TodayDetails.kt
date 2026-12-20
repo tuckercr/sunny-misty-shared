@@ -101,12 +101,13 @@ enum class MistyLine {
 
 /** Misty's daytime line: how far down the street she can see. */
 val VisibilityBand.mistyLine: MistyLine
-    get() = when (this) {
-        VisibilityBand.EXCELLENT -> MistyLine.WHOLE_STREET
-        VisibilityBand.GOOD -> MistyLine.DOWN_THE_BLOCK
-        VisibilityBand.MODERATE -> MistyLine.END_OF_STREET_FUZZY
-        VisibilityBand.POOR -> MistyLine.PAST_THE_GARDEN
-    }
+    get() =
+        when (this) {
+            VisibilityBand.EXCELLENT -> MistyLine.WHOLE_STREET
+            VisibilityBand.GOOD -> MistyLine.DOWN_THE_BLOCK
+            VisibilityBand.MODERATE -> MistyLine.END_OF_STREET_FUZZY
+            VisibilityBand.POOR -> MistyLine.PAST_THE_GARDEN
+        }
 
 /**
  * Misty's line after dark, when how far down the street she can see means little: poor visibility
@@ -156,13 +157,14 @@ enum class PavementBand { DANGEROUS, TOO_HOT, WARM, SAFE, PAVEMENT_OK, FREEZING,
  * share the first, safe and fine underfoot the second.
  */
 val PavementBand.pawScaleStep: Int
-    get() = when (this) {
-        PavementBand.FREEZING, PavementBand.ICY -> 0
-        PavementBand.SAFE, PavementBand.PAVEMENT_OK -> 1
-        PavementBand.WARM -> 2
-        PavementBand.TOO_HOT -> 3
-        PavementBand.DANGEROUS -> 4
-    }
+    get() =
+        when (this) {
+            PavementBand.FREEZING, PavementBand.ICY -> 0
+            PavementBand.SAFE, PavementBand.PAVEMENT_OK -> 1
+            PavementBand.WARM -> 2
+            PavementBand.TOO_HOT -> 3
+            PavementBand.DANGEROUS -> 4
+        }
 
 /**
  * Below freezing it's only [PavementBand.ICY] after rain or snow ([groundWet]); dry, it's just cold.
@@ -221,13 +223,14 @@ fun feelsLikeBarPosition(
     val hot = maxOf(thresholds.petHotC, cold)
     val comfortLow = thresholds.comfortMinC.coerceIn(cold, hot)
     val comfortHigh = thresholds.comfortMaxC.coerceIn(comfortLow, hot)
-    val (low, high) = when (band) {
-        FeelsLikeBand.COLD -> cold - FEELS_LIKE_END_BAND_C to cold
-        FeelsLikeBand.CHILLY -> cold to comfortLow
-        FeelsLikeBand.MILD -> comfortLow to comfortHigh
-        FeelsLikeBand.WARM -> comfortHigh to hot
-        FeelsLikeBand.HOT -> hot to hot + FEELS_LIKE_END_BAND_C
-    }
+    val (low, high) =
+        when (band) {
+            FeelsLikeBand.COLD -> cold - FEELS_LIKE_END_BAND_C to cold
+            FeelsLikeBand.CHILLY -> cold to comfortLow
+            FeelsLikeBand.MILD -> comfortLow to comfortHigh
+            FeelsLikeBand.WARM -> comfortHigh to hot
+            FeelsLikeBand.HOT -> hot to hot + FEELS_LIKE_END_BAND_C
+        }
     val within = if (high > low) ((feelsLikeC - low) / (high - low)).coerceIn(0.0, 1.0) else 0.5
     return (band.ordinal + within) / FeelsLikeBand.entries.size
 }
@@ -382,10 +385,11 @@ fun daylight(
     when {
         nowEpochSeconds < sunriseEpochSeconds -> Daylight.BeforeSunrise(sunriseEpochSeconds - nowEpochSeconds)
         nowEpochSeconds >= sunsetEpochSeconds || sunsetEpochSeconds <= sunriseEpochSeconds -> Daylight.AfterSunset
-        else -> Daylight.Daytime(
-            secondsLeft = sunsetEpochSeconds - nowEpochSeconds,
-            fraction = (nowEpochSeconds - sunriseEpochSeconds).toFloat() / (sunsetEpochSeconds - sunriseEpochSeconds),
-        )
+        else ->
+            Daylight.Daytime(
+                secondsLeft = sunsetEpochSeconds - nowEpochSeconds,
+                fraction = (nowEpochSeconds - sunriseEpochSeconds).toFloat() / (sunsetEpochSeconds - sunriseEpochSeconds),
+            )
     }
 
 /** What the UV tile says under the index. */

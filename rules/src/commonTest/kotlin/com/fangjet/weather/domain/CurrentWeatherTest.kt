@@ -1,15 +1,14 @@
 package com.fangjet.weather.domain
 
-import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetIn
 import kotlinx.serialization.json.Json
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.Test
+import kotlin.time.Clock
 
 class CurrentWeatherTest {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
@@ -23,7 +22,11 @@ class CurrentWeatherTest {
         val decoded = json.decodeFromString(CurrentWeather.serializer(), old)
 
         assertNull(decoded.utcOffsetSeconds)
-        val deviceOffset = Clock.System.now().offsetIn(TimeZone.currentSystemDefault()).totalSeconds
+        val deviceOffset =
+            Clock.System
+                .now()
+                .offsetIn(TimeZone.currentSystemDefault())
+                .totalSeconds
         assertEquals(deviceOffset, decoded.offsetSeconds)
     }
 

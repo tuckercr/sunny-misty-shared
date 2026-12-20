@@ -1,22 +1,22 @@
 package com.fangjet.weather.domain
 
-import com.fangjet.weather.util.localDate
-import com.fangjet.weather.util.localDateTime
-import kotlin.time.Clock
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.plus
 import com.fangjet.weather.util.METERS_PER_SECOND_PER_MPH
 import com.fangjet.weather.util.NEXT_RAIN_LOOKAHEAD_SECONDS
 import com.fangjet.weather.util.NextRain
 import com.fangjet.weather.util.WindForce
 import com.fangjet.weather.util.fromCurrentSlot
 import com.fangjet.weather.util.isDarkAt
+import com.fangjet.weather.util.localDate
+import com.fangjet.weather.util.localDateTime
 import com.fangjet.weather.util.nextRain
 import com.fangjet.weather.util.rainingNow
 import com.fangjet.weather.util.windForce
 import com.fangjet.weather.util.withRainNow
 import com.fangjet.weather.util.withSunTimesToday
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 
 /**
  * The walk card's headline category: [WalkCheck]'s verdict on now, and whether there's a better
@@ -211,9 +211,10 @@ fun walkAdviceFor(
     rainStart: NextRain.Starting? = null,
     rainEnd: Long? = null,
 ): WalkAdvice? {
-    val slots = upcoming
-        .take(LOOKAHEAD_SLOTS)
-        .filter { slot -> slot.epochSeconds.let { it == null || it < nowEpochSeconds + LOOKAHEAD_SECONDS } }
+    val slots =
+        upcoming
+            .take(LOOKAHEAD_SLOTS)
+            .filter { slot -> slot.epochSeconds.let { it == null || it < nowEpochSeconds + LOOKAHEAD_SECONDS } }
     if (slots.isEmpty()) return null
     val first = slots.first()
     val gustNow = if (hurricaneUnderWay(slots, nowEpochSeconds) != null) WindForce.HURRICANE else gustForceNow
@@ -229,12 +230,13 @@ fun walkAdviceFor(
     val spellEnd = (if (rating == WalkRating.GREAT) 0 else bestIndex)?.let(::spellEnd)
     // A walk now cut short by rain or snow the 15-minute forecast has starting before the hourly spell
     // ends: "Good until 2:30 PM, then rain".
-    val rainCut = rainStart?.takeIf { start ->
-        rating == WalkRating.GREAT &&
-            start.epochSeconds > nowEpochSeconds &&
-            start.epochSeconds <= nowEpochSeconds + OUTLOOK_SECONDS &&
-            start.epochSeconds < (spellEnd?.let { upcoming[it].epochSeconds } ?: Long.MAX_VALUE)
-    }
+    val rainCut =
+        rainStart?.takeIf { start ->
+            rating == WalkRating.GREAT &&
+                start.epochSeconds > nowEpochSeconds &&
+                start.epochSeconds <= nowEpochSeconds + OUTLOOK_SECONDS &&
+                start.epochSeconds < (spellEnd?.let { upcoming[it].epochSeconds } ?: Long.MAX_VALUE)
+        }
 
     // A spell of walkable hours from slots[start], to the first hour after it that isn't walkable.
     fun hourlyWindow(start: Int) =
@@ -243,33 +245,36 @@ fun walkAdviceFor(
             endLabel = spellEnd(start)?.let { upcoming[it].timeLabel },
             isTomorrow = slots[start].epochSeconds?.let { isNextDay(it, nowEpochSeconds, utcOffsetSeconds) } == true,
         )
-    val nextWindow = if (rainCut != null) {
-        if (rainEnd != null) {
-            // Good again once the 15-minute forecast has the rain stopping, from the first walkable
-            // hour on: "Good again 2:45 to 5 PM".
-            windowAfterRain(slots, upcoming, rainEnd, nowEpochSeconds, utcOffsetSeconds, thresholds)
+    val nextWindow =
+        if (rainCut != null) {
+            if (rainEnd != null) {
+                // Good again once the 15-minute forecast has the rain stopping, from the first walkable
+                // hour on: "Good again 2:45 to 5 PM".
+                windowAfterRain(slots, upcoming, rainEnd, nowEpochSeconds, utcOffsetSeconds, thresholds)
+            } else {
+                // It doesn't stop within the 15-minute forecast's 2 hours: the hourly forecast's next
+                // walkable hour after them ("Good again 7 to 9 PM"), so the two can't disagree.
+                val covered = rainCut.epochSeconds + NEXT_RAIN_LOOKAHEAD_SECONDS
+                slots.indices
+                    .firstOrNull { i -> slots[i].epochSeconds?.let { it >= covered } == true && slots[i].isWalkable(thresholds) }
+                    ?.let(::hourlyWindow)
+            }
         } else {
-            // It doesn't stop within the 15-minute forecast's 2 hours: the hourly forecast's next
-            // walkable hour after them ("Good again 7 to 9 PM"), so the two can't disagree.
-            val covered = rainCut.epochSeconds + NEXT_RAIN_LOOKAHEAD_SECONDS
-            slots.indices
-                .firstOrNull { i -> slots[i].epochSeconds?.let { it >= covered } == true && slots[i].isWalkable(thresholds) }
+            spellEnd
+                ?.let { end -> slots.indices.drop(end + 1).firstOrNull { slots[it].isWalkable(thresholds) } }
                 ?.let(::hourlyWindow)
         }
-    } else {
-        spellEnd
-            ?.let { end -> slots.indices.drop(end + 1).firstOrNull { slots[it].isWalkable(thresholds) } }
-            ?.let(::hourlyWindow)
-    }
     val bestIsTomorrow = bestSlot?.epochSeconds?.let { isNextDay(it, nowEpochSeconds, utcOffsetSeconds) } == true
-    val outlook = when {
-        rainCut != null -> WalkOutlook.Until(
-            TimeLabel.Clock(rainCut.epochSeconds, utcOffsetSeconds),
-            if (rainCut.snow) WalkChange.SNOW else WalkChange.RAIN,
-        )
-        rating == WalkRating.GREAT -> walkOutlook(slots, check, sunsetEpochSeconds, nowEpochSeconds, thresholds)
-        else -> null
-    }
+    val outlook =
+        when {
+            rainCut != null ->
+                WalkOutlook.Until(
+                    TimeLabel.Clock(rainCut.epochSeconds, utcOffsetSeconds),
+                    if (rainCut.snow) WalkChange.SNOW else WalkChange.RAIN,
+                )
+            rating == WalkRating.GREAT -> walkOutlook(slots, check, sunsetEpochSeconds, nowEpochSeconds, thresholds)
+            else -> null
+        }
     return WalkAdvice(
         rating,
         bestSlot?.timeLabel,
@@ -379,11 +384,12 @@ fun CurrentWeather.withHurricaneNow(
 ): CurrentWeather {
     val slot = hurricaneUnderWay(forecast.flatMap { it.hourlySlots }.fromCurrentSlot(nowEpochSeconds), nowEpochSeconds) ?: return this
     if (windForce(windSpeed, units) >= WindForce.HURRICANE) return this
-    val speed = when {
-        slot.units == units -> slot.windSpeed
-        units == WeatherUnits.IMPERIAL -> slot.windSpeed / METERS_PER_SECOND_PER_MPH
-        else -> slot.windSpeed * METERS_PER_SECOND_PER_MPH
-    }
+    val speed =
+        when {
+            slot.units == units -> slot.windSpeed
+            units == WeatherUnits.IMPERIAL -> slot.windSpeed / METERS_PER_SECOND_PER_MPH
+            else -> slot.windSpeed * METERS_PER_SECOND_PER_MPH
+        }
     return copy(windSpeed = speed, windDeg = slot.windDeg)
 }
 
@@ -446,9 +452,10 @@ private fun windowAfterRain(
     utcOffsetSeconds: Int,
     t: PetWeatherThresholds,
 ): WalkWindow? {
-    var start = slots.indices.firstOrNull { i ->
-        slots[i].epochSeconds?.let { it + SECONDS_PER_HOUR > stop } == true && slots[i].isWalkable(t)
-    } ?: return null
+    var start =
+        slots.indices.firstOrNull { i ->
+            slots[i].epochSeconds?.let { it + SECONDS_PER_HOUR > stop } == true && slots[i].isWalkable(t)
+        } ?: return null
     var from = maxOf(slots[start].epochSeconds ?: stop, stop)
 
     fun endOf(start: Int) = upcoming.indices.drop(start + 1).firstOrNull { !upcoming[it].isWalkable(t) }
@@ -480,9 +487,10 @@ private fun walkOutlook(
     t: PetWeatherThresholds,
 ): WalkOutlook? {
     val end = slots.drop(1).firstOrNull { !it.isWalkable(t) }
-    val change = end
-        ?.takeIf { (it.epochSeconds ?: Long.MAX_VALUE) <= nowEpochSeconds + OUTLOOK_SECONDS }
-        ?.let { walkChange(walkCheckFor(it, t)) }
+    val change =
+        end
+            ?.takeIf { (it.epochSeconds ?: Long.MAX_VALUE) <= nowEpochSeconds + OUTLOOK_SECONDS }
+            ?.let { walkChange(walkCheckFor(it, t)) }
     if (end != null && change != null) return WalkOutlook.Until(TimeLabel.Slot(end.timeLabel), change)
     if (check.air?.level == WalkLevel.FINE) return WalkOutlook.ModerateAir
     val untilSunset = sunsetEpochSeconds?.minus(nowEpochSeconds) ?: return null
