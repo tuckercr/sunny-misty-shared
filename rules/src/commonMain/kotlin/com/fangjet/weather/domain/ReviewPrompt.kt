@@ -147,4 +147,10 @@ object ReviewPromptPolicy {
         millis: Long,
         zone: TimeZone,
     ): LocalDate = Instant.fromEpochMilliseconds(millis).toLocalDateTime(zone).date
+
+    /**
+     * The phone's time zone by its name ("Europe/London"), for an app that has the name rather than
+     * a [TimeZone] (iOS's `TimeZone.identifier`). Unknown names are UTC.
+     */
+    fun zone(id: String): TimeZone = runCatching { TimeZone.of(id) }.getOrDefault(TimeZone.UTC)
 }

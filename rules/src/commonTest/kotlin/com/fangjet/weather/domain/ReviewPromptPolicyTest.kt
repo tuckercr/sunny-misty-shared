@@ -121,4 +121,12 @@ class ReviewPromptPolicyTest {
     fun `moment names are the same as iOS's`() {
         assertEquals(listOf("great_walk", "pleasant_weather"), ReviewPromptMoment.entries.map { it.key })
     }
+
+    @Test
+    fun `a zone by its name and UTC for an unknown one`() {
+        // 2025-01-15 23:30 UTC is already the 16th in Tokyo.
+        val millis = 1_736_983_800_000L
+        assertEquals(1L, ReviewPromptPolicy.days(millis - 3_600_000L * 12, millis, ReviewPromptPolicy.zone("Asia/Tokyo")))
+        assertEquals(TimeZone.UTC, ReviewPromptPolicy.zone("Not/AZone"))
+    }
 }

@@ -94,28 +94,49 @@ fun rainingNow(
 private const val LIGHT_MM_PER_QUARTER = 2.5 / 4
 private const val MODERATE_MM_PER_QUARTER = 7.6 / 4
 
+/** How hard rain or snow falls, in the WMO codes' steps (61, 63, 65 for rain, 71, 73, 75 for snow). */
+enum class RainIntensity { LIGHT, MODERATE, HEAVY }
+
+/** Rain or snow falling now by the 15-minute forecast, and how hard. */
+data class RainNow(
+    val snow: Boolean,
+    val intensity: RainIntensity,
+)
+
+/**
+ * The rain or snow the 15-minute forecast has falling now ([quarterNow]); null when it's dry now or
+ * there's no 15-minute forecast. Each app words it ("light rain") in its own language.
+ */
+fun rainNow(
+    forecast: List<DayForecast>,
+    nowEpochSeconds: Long,
+): RainNow? {
+    val quarter = quarterNow(forecast, nowEpochSeconds)?.takeIf { it.wet } ?: return null
+    val intensity =
+        when {
+            quarter.precipitationMm <= LIGHT_MM_PER_QUARTER -> RainIntensity.LIGHT
+            quarter.precipitationMm <= MODERATE_MM_PER_QUARTER -> RainIntensity.MODERATE
+            else -> RainIntensity.HEAVY
+        }
+    return RainNow(quarter.snowfallCm > 0, intensity)
+}
+
 /**
  * The reading as the screen and the notifications show it: when the 15-minute forecast has rain or
- * snow falling now and the reading doesn't, its condition, words and icon say so ("Rain", "light
- * rain", the rain icon by day or night), so nothing beside a "Rain for the next 2 hours" line says
- * it's dry. The reading's own rain, drizzle, snow or storm stands.
+ * snow falling now ([rainNow]) and the reading doesn't, its condition, words and icon say so
+ * ("Rain", "light rain", the rain icon by day or night), so nothing beside a "Rain for the next 2
+ * hours" line says it's dry. The reading's own rain, drizzle, snow or storm stands. The words are
+ * English; an app that shows them in another language words [rainNow] itself.
  */
 fun CurrentWeather.withRainNow(
     forecast: List<DayForecast>,
     nowEpochSeconds: Long,
 ): CurrentWeather {
     if (isPrecipitating(conditionMain)) return this
-    val quarter = quarterNow(forecast, nowEpochSeconds)?.takeIf { it.wet } ?: return this
-    val snow = quarter.snowfallCm > 0
-    val amount =
-        when {
-            quarter.precipitationMm <= LIGHT_MM_PER_QUARTER -> "light"
-            quarter.precipitationMm <= MODERATE_MM_PER_QUARTER -> "moderate"
-            else -> "heavy"
-        }
+    val rain = rainNow(forecast, nowEpochSeconds) ?: return this
     return copy(
-        conditionMain = if (snow) "Snow" else "Rain",
-        description = "$amount ${if (snow) "snow" else "rain"}",
-        iconCode = (if (snow) "13" else "10") + if (iconCode.endsWith("n")) "n" else "d",
+        conditionMain = if (rain.snow) "Snow" else "Rain",
+        description = "${rain.intensity.name.lowercase()} ${if (rain.snow) "snow" else "rain"}",
+        iconCode = (if (rain.snow) "13" else "10") + if (iconCode.endsWith("n")) "n" else "d",
     )
 }

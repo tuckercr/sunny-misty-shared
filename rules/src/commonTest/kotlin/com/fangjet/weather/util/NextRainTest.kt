@@ -1,6 +1,8 @@
 package com.fangjet.weather.util
 
+import com.fangjet.weather.domain.DayForecast
 import com.fangjet.weather.domain.QuarterHour
+import com.fangjet.weather.domain.WeatherUnits
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -63,5 +65,21 @@ class NextRainTest {
     @Test
     fun `a forecast with under an hour left says nothing`() {
         assertEquals(null, nextRain(quarters(0.0, 0.0, 0.4), start))
+    }
+
+    private fun forecast(quarters: List<QuarterHour>) =
+        listOf(DayForecast("", "Clouds", "", "03d", 10.0, 10.0, 5.0, 15.0, WeatherUnits.METRIC, quarterHours = quarters))
+
+    @Test
+    fun `rain now goes by the quarter in progress in the WMO steps`() {
+        assertEquals(RainNow(false, RainIntensity.LIGHT), rainNow(forecast(quarters(0.6, 0.0, 0.0, 0.0)), start))
+        assertEquals(RainNow(false, RainIntensity.MODERATE), rainNow(forecast(quarters(1.9, 0.0, 0.0, 0.0)), start))
+        assertEquals(RainNow(true, RainIntensity.HEAVY), rainNow(forecast(quarters(2.0, 0.0, 0.0, 0.0, snow = true)), start))
+    }
+
+    @Test
+    fun `no rain now when it's dry now or there's too little forecast`() {
+        assertEquals(null, rainNow(forecast(quarters(0.0, 1.0, 1.0, 1.0)), start))
+        assertEquals(null, rainNow(forecast(quarters(1.0, 1.0)), start))
     }
 }
