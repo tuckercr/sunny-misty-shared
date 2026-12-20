@@ -10,11 +10,11 @@ themes and the review policy. These are the differences, and what the shared cod
 | 1 | Walk look-ahead | keeps a slot exactly 24 h ahead | drops it | Android's (`<`); open to change |
 | 2 | "Tomorrow" | any later calendar day | exactly the next day | Android's, which its tests pin; no current path differs |
 | 3 | Unknown city offset | device zone, follows DST | device offset now, fixed | Android's; only readings cached before offsets were kept |
-| 4 | Card shown | takes `hasDog` | caller folds the dog into the switch | to decide: an explicit `hasDog` is clearer |
+| 4 | Card shown | takes `hasDog` | caller folds the dog into the switch | decided 12-19: iOS's, `walkCardShown(advice, hasDog, walkCardEnabled)` |
 | 5 | Untimestamped past slots | dropped, by list position | kept, by value | Android's, which its test pins; very old caches only |
 | 6 | `bestTimeEpochSeconds` | none | used for the walk nudge | kept |
 | 7 | Forecast standing in for an old reading | no gust | keeps the old gust | fixed: no gust, as iOS |
-| 8 | UV line, peak hour without a time | "Peak N today" | "Peak N at <label>" | to decide |
+| 8 | UV line, peak hour without a time | "Peak N today" | "Peak N at <label>" | decided 12-19: iOS's, `UvLine.PeakToday` |
 | 9 | Dust check | rounds PM2.5 and PM10 first | raw values | Android's; edge cases only |
 | 10 | Wet ground unknown | `nil` | `false` | Android's `false`; iOS maps `nil` |
 | 11 | Rain amount rounding | `(v*10).rounded()/10`, `%.1f` | half up on the decimal, locale digits | Android's rounding; each app formats |

@@ -519,8 +519,9 @@ private fun isNextDay(
     return localDate(epochSeconds, utcOffsetSeconds) == today.plus(1, DateTimeUnit.DAY)
 }
 
-/** With a dog, when Remote Config allows the card ([walkCardEnabled] covers both); a danger warning shows for everyone. */
+/** With a dog, when Remote Config allows the card ([walkCardEnabled]); a danger warning shows for everyone. Same as iOS's `showsCard`. */
 fun walkCardShown(
     advice: WalkAdvice,
+    hasDog: Boolean,
     walkCardEnabled: Boolean,
-): Boolean = walkCardEnabled || advice.isDanger
+): Boolean = advice.isDanger || (hasDog && walkCardEnabled)

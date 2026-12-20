@@ -306,11 +306,11 @@ class WalkCheckTest {
 
     @Test
     fun `the walk card shows with a dog and a danger warning for everyone`() {
-        assertTrue(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), walkCardEnabled = true))
-        assertFalse(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), walkCardEnabled = false))
-        assertTrue(walkCardShown(WalkAdvice(WalkRating.DANGER, null), walkCardEnabled = false))
-        assertTrue(walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Hurricane("6 PM")), walkCardEnabled = false))
-        assertFalse(walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Storms("6 PM")), walkCardEnabled = false))
+        assertTrue(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), hasDog = true, walkCardEnabled = true))
+        assertFalse(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), hasDog = true, walkCardEnabled = false))
+        assertTrue(walkCardShown(WalkAdvice(WalkRating.DANGER, null), hasDog = false, walkCardEnabled = false))
+        assertTrue(walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Hurricane("6 PM")), hasDog = false, walkCardEnabled = false))
+        assertFalse(walkCardShown(WalkAdvice(WalkRating.GREAT, null, warning = WalkWarning.Storms("6 PM")), hasDog = true, walkCardEnabled = false))
     }
 
     // --- helpers ---

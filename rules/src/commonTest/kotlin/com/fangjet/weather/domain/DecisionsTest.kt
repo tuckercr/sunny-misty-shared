@@ -68,4 +68,23 @@ class DecisionsTest {
         assertEquals(PetMood.NIGHT, petMoodForHour(slot(icon = "03n", feelsLike = 15.0)))
         assertEquals(PetMood.HOT, petMoodForHour(slot(icon = "01d", feelsLike = 95.0, units = WeatherUnits.IMPERIAL)))
     }
+
+    @Test
+    fun `4 the walk card needs a dog and the switch and a danger shows for everyone`() {
+        val okay = WalkAdvice(WalkRating.OKAY, "4 PM")
+        assertEquals(true, walkCardShown(okay, hasDog = true, walkCardEnabled = true))
+        assertEquals(false, walkCardShown(okay, hasDog = false, walkCardEnabled = true))
+        assertEquals(false, walkCardShown(okay, hasDog = true, walkCardEnabled = false))
+        assertEquals(true, walkCardShown(WalkAdvice(WalkRating.DANGER, null), hasDog = false, walkCardEnabled = false))
+    }
+
+    @Test
+    fun `8 a UV peak from an hour without a time is today's`() {
+        val untimed = HourlySlot(
+            timeLabel = "1 PM", iconCode = "01d", description = "clear", temperature = 25.0, feelsLike = 25.0,
+            windSpeed = 1.0, windDeg = 0, humidity = 40, pressure = 1015, units = WeatherUnits.METRIC, uvIndex = 8.2,
+        )
+        assertEquals(com.fangjet.weather.util.UvLine.PeakToday(8), com.fangjet.weather.util.uvLine(untimed, 0L, hasDog = true))
+    }
+
 }

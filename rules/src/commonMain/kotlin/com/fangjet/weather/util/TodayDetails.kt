@@ -396,6 +396,11 @@ sealed interface UvLine {
         val timeLabel: String,
     ) : UvLine
 
+    /** Today's peak, from an hour without a time of its own (an old cached forecast): "Peak 8 today". */
+    data class PeakToday(
+        val uv: Int,
+    ) : UvLine
+
     /** From a high peak (6 and up) on, with a dog: "Shade for pale noses", in the pets' colour. */
     data object PaleNoses : UvLine
 
@@ -415,7 +420,7 @@ fun uvLine(
 ): UvLine? {
     val uv = peak?.uvIndex?.roundToInt() ?: return null
     if (uv == 0) return UvLine.NoMore
-    val start = peak.epochSeconds ?: return UvLine.Peak(uv, peak.timeLabel)
+    val start = peak.epochSeconds ?: return UvLine.PeakToday(uv)
     return when {
         start > nowEpochSeconds -> UvLine.Peak(uv, peak.timeLabel)
         hasDog && uv >= 6 -> UvLine.PaleNoses
