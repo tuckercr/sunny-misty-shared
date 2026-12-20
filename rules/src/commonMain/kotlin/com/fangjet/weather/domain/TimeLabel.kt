@@ -11,8 +11,9 @@ sealed interface TimeLabel {
         val label: String,
     ) : TimeLabel
 
-    /** A clock time, in epoch seconds, for the app to write in the city's time. */
+    /** A clock time, in epoch seconds, for the app to write in the city's time ([utcOffsetSeconds]). */
     data class Clock(
         val epochSeconds: Long,
+        val utcOffsetSeconds: Int,
     ) : TimeLabel
 }

@@ -110,7 +110,7 @@ fun forecastAsCurrent(
 }
 
 /** OpenWeather's condition group for an icon code ("10d" is rain), as `CurrentWeather.conditionMain`. */
-internal fun conditionMainForIcon(iconCode: String): String =
+fun conditionMainForIcon(iconCode: String): String =
     when (iconCode.take(2)) {
         "01" -> "Clear"
         "02", "03", "04" -> "Clouds"

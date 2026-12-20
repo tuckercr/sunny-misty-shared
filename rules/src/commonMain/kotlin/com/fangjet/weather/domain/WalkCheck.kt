@@ -296,7 +296,7 @@ private fun precipitation(
  * otherwise to the nearest 10%), and 0 where it shows none. The walk rules read this, so an hour
  * shown as 60% is "rain" rather than "maybe rain", and one shown as 30% meets a 30% walk limit.
  */
-internal val HourlySlot.shownRainChance: Int
+val HourlySlot.shownRainChance: Int
     get() = displayedRainChance(precipitationChance) ?: 0
 
 /**
@@ -304,5 +304,5 @@ internal val HourlySlot.shownRainChance: Int
  * a winter morning 7 AM can be before sunrise; a night icon ("n", the same signal that puts the pets
  * to sleep) rules it out.
  */
-internal fun HourlySlot.isWalkingTime(t: PetWeatherThresholds): Boolean =
+fun HourlySlot.isWalkingTime(t: PetWeatherThresholds): Boolean =
     (localHour?.let { it in t.walkHoursStart..t.walkHoursEnd } ?: true) && !iconCode.endsWith("n")

@@ -152,7 +152,7 @@ private const val SECONDS_PER_HOUR = 3_600L
  * A chance of rain at or above this is "rain"; from the walk limit up to it, "maybe rain". The rain
  * outlook's "Rain likely" starts here too, so the two cards never disagree on what's likely.
  */
-internal const val LIKELY_RAIN_CHANCE = 60
+const val LIKELY_RAIN_CHANCE = 60
 
 // The walk thresholds (pavement heat, rain chance, comfort range, walking hours) are Remote Config
 // values; see PetWeatherThresholds. The rules themselves are in WalkCheck.kt. Defaults: pavement under 40 C (about 104 F; at 46 C, about
@@ -163,13 +163,13 @@ internal const val LIKELY_RAIN_CHANCE = 60
  * humid heat and wind chill are what the dog feels, and pavement that's only getting hot already
  * rules an hour out, so the suggested hour is a cooler one.
  */
-internal fun HourlySlot.isWalkable(t: PetWeatherThresholds): Boolean = isWalkableHour(this, t)
+fun HourlySlot.isWalkable(t: PetWeatherThresholds): Boolean = isWalkableHour(this, t)
 
 /**
  * Bad air (potty breaks only or worse, by default from Unhealthy) in a walking hour: an hour the
  * walk advice would otherwise have weighed up. Unknown air counts as clean.
  */
-internal fun HourlySlot.hasBadAirForWalking(t: PetWeatherThresholds): Boolean {
+fun HourlySlot.hasBadAirForWalking(t: PetWeatherThresholds): Boolean {
     if (!t.airQualityEnabled) return false
     val band = airQuality?.band ?: return false
     return isWalkingTime(t) && airWalkLevel(band, t) >= WalkLevel.POTTY_ONLY
@@ -264,7 +264,7 @@ fun walkAdviceFor(
     val bestIsTomorrow = bestSlot?.epochSeconds?.let { isNextDay(it, nowEpochSeconds, utcOffsetSeconds) } == true
     val outlook = when {
         rainCut != null -> WalkOutlook.Until(
-            TimeLabel.Clock(rainCut.epochSeconds),
+            TimeLabel.Clock(rainCut.epochSeconds, utcOffsetSeconds),
             if (rainCut.snow) WalkChange.SNOW else WalkChange.RAIN,
         )
         rating == WalkRating.GREAT -> walkOutlook(slots, check, sunsetEpochSeconds, nowEpochSeconds, thresholds)
@@ -362,7 +362,7 @@ fun walkAdviceForReading(
  * The hour under way ([slots] from it on), when its forecast has hurricane force wind: that counts
  * as now on the walk card and in the briefing, since the reading can lag a storm's arrival.
  */
-internal fun hurricaneUnderWay(
+fun hurricaneUnderWay(
     slots: List<HourlySlot>,
     nowEpochSeconds: Long,
 ): HourlySlot? = slots.firstOrNull()?.takeIf { (it.epochSeconds ?: Long.MAX_VALUE) <= nowEpochSeconds && isHurricaneForce(it) }
@@ -394,7 +394,7 @@ fun CurrentWeather.withHurricaneNow(
  * the hourly strip's 40% gets a "Chance of showers." with no rain line. A storm hour keeps its
  * chance. Without a 15-minute forecast (OpenWeatherMap cities) the hour's chance stands.
  */
-internal fun slotsForWalk(
+fun slotsForWalk(
     forecast: List<DayForecast>,
     nowEpochSeconds: Long,
 ): List<HourlySlot> {
@@ -406,7 +406,7 @@ internal fun slotsForWalk(
 }
 
 /** Potty breaks only or worse says why; otherwise it's a walk now, a later walk, or no walk today. */
-internal fun walkRating(
+fun walkRating(
     check: WalkCheck,
     hasBetterTime: Boolean,
 ): WalkRating {
@@ -461,7 +461,7 @@ private fun windowAfterRain(
         end = endOf(start)
     }
     return WalkWindow(
-        start = if (from == stop) TimeLabel.Clock(stop) else TimeLabel.Slot(slots[start].timeLabel),
+        start = if (from == stop) TimeLabel.Clock(stop, utcOffsetSeconds) else TimeLabel.Slot(slots[start].timeLabel),
         endLabel = end?.let { upcoming[it].timeLabel },
         isTomorrow = isNextDay(from, nowEpochSeconds, utcOffsetSeconds),
     )
@@ -520,7 +520,7 @@ private fun isNextDay(
 }
 
 /** With a dog, when Remote Config allows the card ([walkCardEnabled] covers both); a danger warning shows for everyone. */
-internal fun walkCardShown(
+fun walkCardShown(
     advice: WalkAdvice,
     walkCardEnabled: Boolean,
 ): Boolean = walkCardEnabled || advice.isDanger
