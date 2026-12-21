@@ -5,10 +5,12 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ktlint)
+    `maven-publish`
 }
 
 group = "com.fangjet.sunnymisty"
-version = "0.1.0"
+// The release workflow passes -PrulesVersion=1.2.3; local builds are a snapshot.
+version = providers.gradleProperty("rulesVersion").getOrElse("0.1.0-SNAPSHOT")
 
 kotlin {
     // The Android app uses the JVM build: the rules need nothing from Android.
@@ -36,6 +38,20 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+    }
+}
+
+// Published to GitHub Packages, which the Android app reads (with a token that can read packages).
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/tuckercr/sunny-misty-shared")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
         }
     }
 }
