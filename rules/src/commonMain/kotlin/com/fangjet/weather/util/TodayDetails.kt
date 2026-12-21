@@ -248,15 +248,6 @@ fun feelsLikeGap(
     return if (abs(gap) <= 1) 0 else gap
 }
 
-private val NUMBER_BEFORE_UNIT = Regex("""(\d)[ \u202F](?=°|%|mph\b|m/s|km\b|mi\b|m\b|AM\b|PM\b)""")
-
-/**
- * Joins each number to its unit with a no-break space, so large text never leaves "°F", "mph" or
- * "PM" stranded on a line of its own. A time formatter's narrow no-break space before AM/PM is
- * replaced too, as on iOS, where SwiftUI still wraps at it.
- */
-fun keepUnitsTogether(text: String): String = text.replace(NUMBER_BEFORE_UNIT, "$1\u00A0")
-
 /**
  * The Fluff Factor tile's bands. Misty's fur goes from sleek to full floof, with static sparks in
  * dry air. Same bands as iOS's `TodayDetails.FluffLevel`.
