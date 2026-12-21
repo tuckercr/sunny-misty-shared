@@ -13,10 +13,15 @@ and house rules; they apply here too. README.md explains what's shared and why.
   Android), `iosArm64` and `iosSimulatorArm64`, built into the `SunnyMistyRules` XCFramework.
 - Packages stay `com.fangjet.weather.domain` and `.util`, as they were in the Android app, so its
   imports didn't change.
-- No user-facing text here: return enums and values, and let each app word them. No locale-bound
-  formatting either (number formats, day names, clock times): see `RainAmount` and `TimeLabel`.
+- No user-facing text here: return enums and values, and let each app word them (`withRainNow`
+  takes the app's words). No locale-bound formatting either (number formats, day names, clock
+  times, typography like keeping a unit by its number): see `RainAmount` and `TimeLabel`. The one
+  exception is the built-in seasonal themes, whose captions are data in Remote Config's schema.
 - Time is `kotlinx-datetime` and epoch seconds, with each city's own UTC offset. Never the phone's
-  time zone, except where a rule is about the phone (the review prompt).
+  time zone, except where a rule is about the phone (the review prompt) and as the fallback for a
+  reading with no offset (old caches; DECISIONS.md 3).
+- Rules must not throw on bad data: on iOS an uncaught Kotlin exception ends the app. Clamp or
+  fall back (see `MAX_OFFSET_SECONDS`).
 - A rule the apps call must be public: `internal` means this module only.
 - DECISIONS.md records where the two apps' rules differed. Changing shared behaviour changes both
   apps: say so in the PR, and keep the apps' READMEs right.
@@ -45,9 +50,9 @@ and house rules; they apply here too. README.md explains what's shared and why.
 
 ## Releasing (ask first)
 
-The Release workflow (run by hand with a version) publishes the JVM library to GitHub Packages,
-attaches the XCFramework zip to a GitHub Release, and tags a commit whose `Package.swift` points at
-it. Then bump the version in Android's `weather-api/build.gradle.kts` and in the iOS project's
+The Release workflow (run by hand from `main` with a version like `1.0.0`) builds the XCFramework,
+tags a commit whose `Package.swift` points at it, attaches the zip to a GitHub Release, and
+publishes the JVM library to GitHub Packages last. `RulesVersion.NAME` comes from that version. Then bump the version in Android's `weather-api/build.gradle.kts` and in the iOS project's
 package requirement.
 
 ## Working here

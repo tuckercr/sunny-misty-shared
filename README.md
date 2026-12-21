@@ -84,6 +84,7 @@ The Android app builds it from `../sunny-misty-shared` (a Gradle composite build
 `sunnyMisty.rulesFromMaven=true` to use the published library), and the iOS app can point its
 package at the local checkout, whose `Package.swift` uses the XCFramework built above.
 
-**Releasing:** run the Release workflow with a version. It runs the tests, publishes the JVM
-library to GitHub Packages, attaches the zipped XCFramework to a GitHub Release, and tags a commit
-whose `Package.swift` points at it, which the iOS app resolves by version.
+**Releasing:** run the Release workflow from `main` with a version like `1.0.0`. It runs the tests,
+builds and zips the XCFramework, tags a commit whose `Package.swift` points at it (which the iOS app
+resolves by version), attaches the zip to a GitHub Release, and publishes the JVM library to GitHub
+Packages last. If it fails after the tag is pushed, delete the tag and release and run it again.

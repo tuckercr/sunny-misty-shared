@@ -2,6 +2,7 @@
 
 package com.fangjet.weather.domain
 
+import com.fangjet.weather.util.MAX_OFFSET_SECONDS
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetIn
 import kotlinx.serialization.Serializable
@@ -49,7 +50,8 @@ data class CurrentWeather(
      */
     val offsetSeconds: Int
         get() =
-            utcOffsetSeconds
+            // An offset no zone uses (a corrupt cache) counts as unknown.
+            utcOffsetSeconds?.takeIf { it in -MAX_OFFSET_SECONDS..MAX_OFFSET_SECONDS }
                 ?: Clock.System
                     .now()
                     .offsetIn(TimeZone.currentSystemDefault())

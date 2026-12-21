@@ -274,19 +274,6 @@ class TodayDetailsTest {
         assertEquals(Daylight.AfterSunset, daylight(sunset, sunrise, sunset))
     }
 
-    @Test
-    fun `numbers keep their units on the same line`() {
-        assertEquals("Actual 56.3\u00A0°F", keepUnitsTogether("Actual 56.3 °F"))
-        assertEquals("3.4\u00A0mph", keepUnitsTogether("3.4 mph"))
-        assertEquals("5.0\u00A0m/s", keepUnitsTogether("5.0 m/s"))
-        assertEquals("Clear · Good visibility, 4\u00A0mi", keepUnitsTogether("Clear · Good visibility, 4 mi"))
-        assertEquals("800\u00A0m", keepUnitsTogether("800 m"))
-        assertEquals("6:45\u00A0PM", keepUnitsTogether("6:45 PM"))
-        assertEquals("7:53\u00A0AM", keepUnitsTogether("7:53\u202FAM"))
-        // Words after numbers are left alone.
-        assertEquals("2 h 15 min left", keepUnitsTogether("2 h 15 min left"))
-    }
-
     private fun uvSlot(
         uv: Double,
         epoch: Long,

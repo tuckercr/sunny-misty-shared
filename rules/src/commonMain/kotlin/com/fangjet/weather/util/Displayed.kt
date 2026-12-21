@@ -16,5 +16,5 @@ fun isCalmWind(
     units: WeatherUnits,
 ): Boolean = speed < (if (units == WeatherUnits.IMPERIAL) 0.5 else 0.05)
 
-/** The compass point a wind comes from, 0 (N) to 7 (NW) clockwise. */
-fun windDirectionIndex(deg: Int): Int = ((deg + 22) / 45) % 8
+/** The compass point a wind comes from, 0 (N) to 7 (NW) clockwise, for any angle (-90 is W, 450 is E). */
+fun windDirectionIndex(deg: Int): Int = ((deg.mod(360) + 22) / 45) % 8

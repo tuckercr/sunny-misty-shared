@@ -46,7 +46,8 @@ private val QuarterHour.wet: Boolean get() = precipitationMm >= WET_MM
 
 /**
  * The next 2 hours from the quarter in progress: when rain starts, or when it stops (dry for at
- * least 30 minutes, so a short gap in a shower doesn't count), or that it keeps on. Null when it's
+ * least 30 minutes, so a short gap in a shower doesn't count; dry in the last quarter, when the
+ * forecast says nothing after it), or that it keeps on. Null when it's
  * dry throughout, or when too little of the forecast is left.
  */
 fun nextRain(
@@ -59,7 +60,10 @@ fun nextRain(
         return NextRain.Starting(start.epochSeconds, start.snowfallCm > 0)
     }
     val snow = ahead.first().snowfallCm > 0
-    val stop = ahead.indices.drop(1).firstOrNull { i -> !ahead[i].wet && ahead.getOrNull(i + 1)?.wet != true }
+    // Dry for two quarters in a row. The window's last quarter needs the one after it, from the
+    // forecast past the window when it has one; when it doesn't, a dry last quarter counts.
+    val upcoming = quarters.filter { it.epochSeconds + QUARTER_HOUR_SECONDS > nowEpochSeconds }
+    val stop = ahead.indices.drop(1).firstOrNull { i -> !ahead[i].wet && upcoming.getOrNull(i + 1)?.wet != true }
     return if (stop == null) NextRain.Continuing(snow) else NextRain.Stopping(ahead[stop].epochSeconds, snow)
 }
 
@@ -125,18 +129,19 @@ fun rainNow(
  * The reading as the screen and the notifications show it: when the 15-minute forecast has rain or
  * snow falling now ([rainNow]) and the reading doesn't, its condition, words and icon say so
  * ("Rain", "light rain", the rain icon by day or night), so nothing beside a "Rain for the next 2
- * hours" line says it's dry. The reading's own rain, drizzle, snow or storm stands. The words are
- * English; an app that shows them in another language words [rainNow] itself.
+ * hours" line says it's dry. The reading's own rain, drizzle, snow or storm stands. [describe]
+ * words the rain in the app's language ("light rain"), as the reading's description.
  */
 fun CurrentWeather.withRainNow(
     forecast: List<DayForecast>,
     nowEpochSeconds: Long,
+    describe: (RainNow) -> String,
 ): CurrentWeather {
     if (isPrecipitating(conditionMain)) return this
     val rain = rainNow(forecast, nowEpochSeconds) ?: return this
     return copy(
         conditionMain = if (rain.snow) "Snow" else "Rain",
-        description = "${rain.intensity.name.lowercase()} ${if (rain.snow) "snow" else "rain"}",
+        description = describe(rain),
         iconCode = (if (rain.snow) "13" else "10") + if (iconCode.endsWith("n")) "n" else "d",
     )
 }
