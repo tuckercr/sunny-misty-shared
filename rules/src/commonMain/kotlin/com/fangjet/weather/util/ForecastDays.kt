@@ -2,6 +2,7 @@ package com.fangjet.weather.util
 
 import com.fangjet.weather.domain.CurrentWeather
 import com.fangjet.weather.domain.DayForecast
+import kotlin.math.abs
 
 // Today's forecast and its high and low, as the screen and the notifications both find them. Same
 // as iOS's `isDay(of:in:)` and `TodayDetails.highLow`.
@@ -35,7 +36,7 @@ fun List<DayForecast>.dayOf(
 
 /**
  * The UTC offset an hour was grouped at, from its own local hour: [utcOffsetSeconds] moved by the
- * whole hours a clock change put between them. Without a local hour, [utcOffsetSeconds].
+ * hour or two a clock change put between them. Without a local hour, [utcOffsetSeconds].
  */
 private fun dayOffset(
     epochSeconds: Long,
@@ -47,9 +48,12 @@ private fun dayOffset(
     var hours = localHour - hourAtOffset
     if (hours > 12) hours -= 24
     if (hours < -12) hours += 24
-    return utcOffsetSeconds + hours * SECONDS_PER_HOUR.toInt()
+    // A clock change moves the offset by an hour (two at most); anything more means the hour
+    // wasn't written in the city's time, so the reading's offset stands.
+    return if (abs(hours) <= MAX_CLOCK_CHANGE_HOURS) utcOffsetSeconds + hours * SECONDS_PER_HOUR.toInt() else utcOffsetSeconds
 }
 
+private const val MAX_CLOCK_CHANGE_HOURS = 2
 private const val SECONDS_PER_HOUR = 3_600L
 private const val SECONDS_PER_DAY = 86_400L
 

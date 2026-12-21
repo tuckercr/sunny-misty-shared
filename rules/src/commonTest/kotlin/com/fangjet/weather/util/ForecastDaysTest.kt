@@ -84,4 +84,12 @@ class ForecastDaysTest {
         assertFalse(old.isDayOf(0L, 0, legacyLabel = "Mi., 5. Nov."))
         assertNull(listOf(old).dayOf(0L, 0))
     }
+
+    @Test
+    fun `a local hour far from the reading's offset is ignored`() {
+        // Hours labelled in UTC for a city at UTC-10: no clock change does that, so -10 stands.
+        val day = day("Mon", 1.0, slot(1_767_268_800L, 12)) // Thu 1 Jan 2026 12:00 UTC
+        assertFalse(day.isDayOf(1_767_268_800L - 4 * hour, -10 * 3_600)) // 08:00 UTC is still 31 Dec there
+        assertTrue(day.isDayOf(1_767_268_800L, -10 * 3_600))
+    }
 }
