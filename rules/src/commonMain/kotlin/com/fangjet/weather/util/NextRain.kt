@@ -67,6 +67,21 @@ fun nextRain(
     return if (stop == null) NextRain.Continuing(snow) else NextRain.Stopping(ahead[stop].epochSeconds, snow)
 }
 
+/**
+ * When rain or snow falling from [startEpochSeconds] stops, read as [nextRain] reads a stop but
+ * from whatever quarters are left, so a forecast cached for a while still gives the stop it shows.
+ * Null when it's wet in every quarter left of the 2 hours.
+ */
+internal fun rainStop(
+    quarters: List<QuarterHour>,
+    startEpochSeconds: Long,
+): Long? {
+    val upcoming = quarters.filter { it.epochSeconds + QUARTER_HOUR_SECONDS > startEpochSeconds }
+    val ahead = upcoming.take(QUARTERS_AHEAD)
+    val stop = ahead.indices.drop(1).firstOrNull { i -> !ahead[i].wet && upcoming.getOrNull(i + 1)?.wet != true }
+    return stop?.let { ahead[it].epochSeconds }
+}
+
 /** The next 2 hours from the quarter in progress, or null when too little of the forecast is left. */
 private fun quartersAhead(
     quarters: List<QuarterHour>,
