@@ -16,7 +16,6 @@ import com.fangjet.weather.util.withSunTimesToday
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import kotlin.math.roundToInt
-import kotlin.time.Clock
 
 /**
  * The walk card's headline category: [WalkCheck]'s verdict on now, and whether there's a better
@@ -199,9 +198,10 @@ fun walkAdviceFor(
     currentFeelsLikeC: Double,
     upcoming: List<HourlySlot>,
     thresholds: PetWeatherThresholds = PetWeatherThresholds.DEFAULT,
-    // The city's UTC offset (CurrentWeather.offsetSeconds): "tomorrow" means the city's tomorrow.
-    utcOffsetSeconds: Int = 0,
-    nowEpochSeconds: Long = Clock.System.now().epochSeconds,
+    // The city's UTC offset (CurrentWeather.offsetSeconds) and the time to advise for. No defaults:
+    // "tomorrow" and "morning" are the city's, and a forgotten argument shouldn't quietly mean UTC now.
+    utcOffsetSeconds: Int,
+    nowEpochSeconds: Long,
     conditionNow: String? = null,
     windForceNow: WindForce? = null,
     gustForceNow: WindForce? = null,
