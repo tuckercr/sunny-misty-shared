@@ -13,19 +13,21 @@ import kotlin.test.assertTrue
 class WalkAdvisorTest {
     @Test
     fun `great when the next slot is dry and comfortable`() {
-        val advice = walkAdviceAt(18.0, listOf(slot("3 PM", 18.0, 10), slot("6 PM", 16.0, 80)))
+        val advice =
+            walkAdviceAt(18.0, listOf(slot("3 PM", 18.0, 10), slot("6 PM", 16.0, 80)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)
         assertEquals(WalkAdvice(WalkRating.GREAT, null), advice.withoutCheck())
     }
 
     @Test
     fun `okay with the first good window when it is wet now`() {
-        val advice = walkAdviceAt(12.0, listOf(slot("3 PM", 12.0, 90), slot("6 PM", 13.0, 10)))
+        val advice =
+            walkAdviceAt(12.0, listOf(slot("3 PM", 12.0, 90), slot("6 PM", 13.0, 10)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)
         assertEquals(WalkAdvice(WalkRating.OKAY, "6 PM"), advice.withoutCheck())
     }
 
     @Test
     fun `poor when there is no good window in the lookahead`() {
-        val advice = walkAdviceAt(12.0, List(8) { slot("${it}h", 12.0, 90) })
+        val advice = walkAdviceAt(12.0, List(8) { slot("${it}h", 12.0, 90) }, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)
         assertEquals(WalkAdvice(WalkRating.POOR, null), advice.withoutCheck())
     }
 
@@ -35,19 +37,33 @@ class WalkAdvisorTest {
             walkAdviceAt(
                 18.0,
                 listOf(slot("3 PM", 18.0, 0, airBand = 3), slot("4 PM", 18.0, 0, airBand = 4), slot("6 PM", 18.0, 0, airBand = 2)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
             )
         assertEquals(WalkAdvice(WalkRating.BAD_AIR, "6 PM"), advice.withoutCheck())
     }
 
     @Test
     fun `air that is only poor for some still allows a walk`() {
-        assertEquals(WalkRating.GREAT, walkAdviceAt(18.0, listOf(slot("3 PM", 18.0, 0, airBand = 2)))?.rating)
+        assertEquals(
+            WalkRating.GREAT,
+            walkAdviceAt(18.0, listOf(slot("3 PM", 18.0, 0, airBand = 2)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     @Test
     fun `Remote Config can move the bad air band`() {
         val stricter = PetWeatherThresholds.validated(badAirBand = 2)
-        assertEquals(WalkRating.BAD_AIR, walkAdviceAt(18.0, listOf(slot("3 PM", 18.0, 0, airBand = 2)), stricter)?.rating)
+        assertEquals(
+            WalkRating.BAD_AIR,
+            walkAdviceAt(
+                18.0,
+                listOf(slot("3 PM", 18.0, 0, airBand = 2)),
+                stricter,
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )?.rating,
+        )
     }
 
     @Test
@@ -59,44 +75,67 @@ class WalkAdvisorTest {
 
     @Test
     fun `heat outranks bad air at the same level but hazardous air outranks heat`() {
-        assertEquals(WalkRating.PAWS_HOT, walkAdviceAt(33.0, listOf(slot("3 PM", 33.0, 0, airBand = 4)))?.rating)
+        assertEquals(
+            WalkRating.PAWS_HOT,
+            walkAdviceAt(33.0, listOf(slot("3 PM", 33.0, 0, airBand = 4)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
         // The worst band keeps pets inside, which is worse than potty breaks in the heat.
-        assertEquals(WalkRating.BAD_AIR, walkAdviceAt(33.0, listOf(slot("3 PM", 33.0, 0, airBand = 5)))?.rating)
+        assertEquals(
+            WalkRating.BAD_AIR,
+            walkAdviceAt(33.0, listOf(slot("3 PM", 33.0, 0, airBand = 5)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     @Test
     fun `paws hot above the heat threshold pointing at the first cooler slot`() {
-        val advice = walkAdviceAt(33.0, listOf(slot("3 PM", 33.0, 0), slot("7 PM", 24.0, 0)))
+        val advice =
+            walkAdviceAt(33.0, listOf(slot("3 PM", 33.0, 0), slot("7 PM", 24.0, 0)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)
         assertEquals(WalkAdvice(WalkRating.PAWS_HOT, "7 PM"), advice.withoutCheck())
     }
 
     @Test
     fun `too cold at or below freezing`() {
-        assertEquals(WalkRating.TOO_COLD, walkAdviceAt(-3.0, listOf(slot("3 PM", -3.0, 0)))?.rating)
+        assertEquals(
+            WalkRating.TOO_COLD,
+            walkAdviceAt(-3.0, listOf(slot("3 PM", -3.0, 0)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     @Test
     fun `imperial slots are compared in celsius`() {
         // 64F is ~18C: comfortable.
-        val advice = walkAdviceAt(18.0, listOf(slot("3 PM", 64.0, 0, WeatherUnits.IMPERIAL)))
+        val advice =
+            walkAdviceAt(18.0, listOf(slot("3 PM", 64.0, 0, WeatherUnits.IMPERIAL)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)
         assertEquals(WalkRating.GREAT, advice?.rating)
     }
 
     @Test
     fun `night slots are skipped in favour of the first daytime window`() {
-        val advice = walkAdviceAt(18.0, listOf(slot("2 AM", 18.0, 0), slot("5 AM", 17.0, 0), slot("8 AM", 16.0, 0)))
+        val advice =
+            walkAdviceAt(
+                18.0,
+                listOf(slot("2 AM", 18.0, 0), slot("5 AM", 17.0, 0), slot("8 AM", 16.0, 0)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )
         assertEquals(WalkAdvice(WalkRating.OKAY, "8 AM"), advice.withoutCheck())
     }
 
     @Test
     fun `no slots means no advice`() {
-        assertEquals(null, walkAdviceAt(18.0, emptyList()))
+        assertEquals(null, walkAdviceAt(18.0, emptyList(), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW))
     }
 
     @Test
     fun `night is judged by local hour not the label text`() {
         // A label in a locale the old parser couldn't read; the hour still rules it out.
-        val advice = walkAdviceAt(18.0, listOf(slot("2 午前", 18.0, 0, hour = 2), slot("8 午前", 16.0, 0, hour = 8)))
+        val advice =
+            walkAdviceAt(
+                18.0,
+                listOf(slot("2 午前", 18.0, 0, hour = 2), slot("8 午前", 16.0, 0, hour = 8)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )
         assertEquals("8 午前", advice?.bestTimeLabel)
     }
 
@@ -106,6 +145,8 @@ class WalkAdvisorTest {
             walkAdviceAt(
                 24.0,
                 listOf(slot("1 PM", 24.0, 0, pavement = 58.0), slot("6 PM", 22.0, 0, pavement = 30.0)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
             )
         assertEquals(WalkAdvice(WalkRating.PAWS_HOT, "6 PM", 58.0), advice.withoutCheck())
         assertEquals(WalkReason.Pavement(PavementBand.DANGEROUS), advice?.now?.reason)
@@ -115,14 +156,20 @@ class WalkAdvisorTest {
     @Test
     fun `imperial pavement is compared in celsius`() {
         // 100F is ~38C: under the 40C warm limit, so a warm afternoon is still walkable.
-        val advice = walkAdviceAt(26.0, listOf(slot("2 PM", 79.0, 0, WeatherUnits.IMPERIAL, pavement = 100.0)))
+        val advice =
+            walkAdviceAt(
+                26.0,
+                listOf(slot("2 PM", 79.0, 0, WeatherUnits.IMPERIAL, pavement = 100.0)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )
         assertEquals(WalkRating.GREAT, advice?.rating)
     }
 
     @Test
     fun `too hot air on mild pavement is paws hot for the heat not the pavement`() {
         // A muggy evening: 31C feels-like, pavement no hotter than the air.
-        val advice = walkAdviceAt(31.0, listOf(slot("7 PM", 29.0, 0, pavement = 29.0)))
+        val advice = walkAdviceAt(31.0, listOf(slot("7 PM", 29.0, 0, pavement = 29.0)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)
         assertEquals(WalkRating.PAWS_HOT, advice?.rating)
         assertEquals(WalkReason.Heat, advice?.now?.reason)
         assertNull(advice?.now?.pavement)
@@ -140,9 +187,18 @@ class WalkAdvisorTest {
     @Test
     fun `now is judged by the current feels-like rather than the forecast hour`() {
         // The forecast hour said 25C; the current reading feels warmer.
-        assertEquals(WalkRating.POOR, walkAdviceAt(28.0, listOf(slot("2 PM", 25.0, 0)))?.rating)
-        assertEquals(WalkRating.PAWS_HOT, walkAdviceAt(31.0, listOf(slot("2 PM", 25.0, 0)))?.rating)
-        assertEquals(WalkRating.GREAT, walkAdviceAt(25.0, listOf(slot("2 PM", 25.0, 0)))?.rating)
+        assertEquals(
+            WalkRating.POOR,
+            walkAdviceAt(28.0, listOf(slot("2 PM", 25.0, 0)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
+        assertEquals(
+            WalkRating.PAWS_HOT,
+            walkAdviceAt(31.0, listOf(slot("2 PM", 25.0, 0)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
+        assertEquals(
+            WalkRating.GREAT,
+            walkAdviceAt(25.0, listOf(slot("2 PM", 25.0, 0)), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     // --- Remote Config thresholds ---
@@ -153,34 +209,52 @@ class WalkAdvisorTest {
     fun `a higher rain-chance limit makes a damp hour walkable`() {
         val slots = listOf(slot("3 PM", 18.0, 40))
 
-        assertEquals(WalkRating.POOR, walkAdviceAt(18.0, slots)?.rating)
-        assertEquals(WalkRating.GREAT, walkAdviceAt(18.0, slots, default.copy(maxRainChancePercent = 50))?.rating)
+        assertEquals(WalkRating.POOR, walkAdviceAt(18.0, slots, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating)
+        assertEquals(
+            WalkRating.GREAT,
+            walkAdviceAt(18.0, slots, default.copy(maxRainChancePercent = 50), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     @Test
     fun `a narrower comfort range rules out a warm hour`() {
         val slots = listOf(slot("3 PM", 24.0, 0))
 
-        assertEquals(WalkRating.GREAT, walkAdviceAt(24.0, slots)?.rating)
-        assertEquals(WalkRating.POOR, walkAdviceAt(24.0, slots, default.copy(comfortMaxC = 22.0))?.rating)
+        assertEquals(WalkRating.GREAT, walkAdviceAt(24.0, slots, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating)
+        assertEquals(
+            WalkRating.POOR,
+            walkAdviceAt(24.0, slots, default.copy(comfortMaxC = 22.0), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     @Test
     fun `a lower pavement limit flags paws hot sooner`() {
         val slots = listOf(slot("1 PM", 24.0, 0, pavement = 38.0))
 
-        assertEquals(WalkRating.GREAT, walkAdviceAt(24.0, slots)?.rating)
-        assertEquals(WalkRating.PAWS_HOT, walkAdviceAt(24.0, slots, default.copy(hotPavementC = 37.0, warmPavementC = 33.0))?.rating)
+        assertEquals(WalkRating.GREAT, walkAdviceAt(24.0, slots, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating)
+        assertEquals(
+            WalkRating.PAWS_HOT,
+            walkAdviceAt(
+                24.0,
+                slots,
+                default.copy(hotPavementC = 37.0, warmPavementC = 33.0),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )?.rating,
+        )
     }
 
     @Test
     fun `later walking hours skip an early slot`() {
         val slots = listOf(slot("7 AM", 15.0, 0), slot("10 AM", 16.0, 0))
 
-        assertEquals(WalkAdvice(WalkRating.GREAT, null), walkAdviceAt(15.0, slots).withoutCheck())
+        assertEquals(
+            WalkAdvice(WalkRating.GREAT, null),
+            walkAdviceAt(15.0, slots, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW).withoutCheck(),
+        )
         assertEquals(
             WalkAdvice(WalkRating.OKAY, "10 AM"),
-            walkAdviceAt(15.0, slots, default.copy(walkHoursStart = 9)).withoutCheck(),
+            walkAdviceAt(15.0, slots, default.copy(walkHoursStart = 9), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW).withoutCheck(),
         )
     }
 
@@ -189,10 +263,16 @@ class WalkAdvisorTest {
         val mild = listOf(slot("3 PM", 26.0, 0))
         val chilly = listOf(slot("3 PM", 4.0, 0))
 
-        assertEquals(WalkRating.GREAT, walkAdviceAt(26.0, mild)?.rating)
-        assertEquals(WalkRating.PAWS_HOT, walkAdviceAt(26.0, mild, default.copy(petHotC = 25.0))?.rating)
-        assertEquals(WalkRating.GREAT, walkAdviceAt(4.0, chilly)?.rating)
-        assertEquals(WalkRating.TOO_COLD, walkAdviceAt(4.0, chilly, default.copy(petColdC = 5.0))?.rating)
+        assertEquals(WalkRating.GREAT, walkAdviceAt(26.0, mild, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating)
+        assertEquals(
+            WalkRating.PAWS_HOT,
+            walkAdviceAt(26.0, mild, default.copy(petHotC = 25.0), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
+        assertEquals(WalkRating.GREAT, walkAdviceAt(4.0, chilly, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating)
+        assertEquals(
+            WalkRating.TOO_COLD,
+            walkAdviceAt(4.0, chilly, default.copy(petColdC = 5.0), utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)?.rating,
+        )
     }
 
     // --- tomorrow ---
@@ -269,20 +349,39 @@ class WalkAdvisorTest {
     @Test
     fun `a slot before sunrise is not a walk time even inside the walking hours`() {
         // 7 AM is within 7 AM..8 PM, but on a winter morning it can still be dark (a night icon).
-        val advice = walkAdviceAt(12.0, listOf(slot("7 AM", 12.0, 5, icon = "03n"), slot("8 AM", 12.0, 5, icon = "03d")))
+        val advice =
+            walkAdviceAt(
+                12.0,
+                listOf(slot("7 AM", 12.0, 5, icon = "03n"), slot("8 AM", 12.0, 5, icon = "03d")),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )
         assertEquals(WalkAdvice(WalkRating.OKAY, "8 AM"), advice.withoutCheck())
     }
 
     @Test
     fun `raining now means now is not the walk time even if the forecast hour looks dry`() {
         val slots = listOf(slot("3 PM", 18.0, 10), slot("4 PM", 18.0, 10))
-        assertEquals(WalkAdvice(WalkRating.GREAT, null), walkAdviceAt(18.0, slots).withoutCheck())
-        assertEquals(WalkAdvice(WalkRating.OKAY, "4 PM"), walkAdviceAt(18.0, slots, conditionNow = "Rain").withoutCheck())
+        assertEquals(
+            WalkAdvice(WalkRating.GREAT, null),
+            walkAdviceAt(18.0, slots, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW).withoutCheck(),
+        )
+        assertEquals(
+            WalkAdvice(WalkRating.OKAY, "4 PM"),
+            walkAdviceAt(18.0, slots, conditionNow = "Rain", utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW).withoutCheck(),
+        )
     }
 
     @Test
     fun `raining now with no dry window later is poor`() {
-        val advice = walkAdviceAt(18.0, listOf(slot("3 PM", 18.0, 10), slot("4 PM", 18.0, 90)), conditionNow = "Drizzle")
+        val advice =
+            walkAdviceAt(
+                18.0,
+                listOf(slot("3 PM", 18.0, 10), slot("4 PM", 18.0, 90)),
+                conditionNow = "Drizzle",
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = FIXED_NOW,
+            )
         assertEquals(WalkAdvice(WalkRating.POOR, null), advice.withoutCheck())
     }
 
@@ -294,14 +393,24 @@ class WalkAdvisorTest {
 
     // --- after a walk now ---
 
-    /** 3 PM; the slots below are an hour apart from it. */
+    /** Fri 15 Jan 2027, 8 AM UTC; the slots below are an hour apart from it (their labels are only labels). */
     private val t0 = 1_800_000_000L
 
     private fun outlook(
         slots: List<HourlySlot>,
         feelsLikeC: Double = 20.0,
         sunsetIn: Long? = null,
-    ): WalkOutlook? = walkAdviceAt(feelsLikeC, slots, nowEpochSeconds = t0, sunsetEpochSeconds = sunsetIn?.let { t0 + it })?.outlook
+    ): WalkOutlook? =
+        walkAdviceAt(
+            feelsLikeC,
+            slots,
+            nowEpochSeconds = t0,
+            sunsetEpochSeconds =
+                sunsetIn?.let {
+                    t0 + it
+                },
+            utcOffsetSeconds = 0,
+        )?.outlook
 
     @Test
     fun `a walk now says when storms arrive`() {
@@ -332,7 +441,10 @@ class WalkAdvisorTest {
         val gale = slot("4 PM", 20.0, 0, epoch = t0 + 3600, wind = 15.0) // force 7, about 34 mph
         assertEquals(WalkOutlook.Until(TimeLabel.Slot("4 PM"), WalkChange.WIND), outlook(listOf(calm, gale)))
         val windyNow = listOf(slot("3 PM", 20.0, 0, wind = 15.0), slot("4 PM", 20.0, 0))
-        assertEquals(WalkAdvice(WalkRating.OKAY, "4 PM"), walkAdviceAt(20.0, windyNow).withoutCheck())
+        assertEquals(
+            WalkAdvice(WalkRating.OKAY, "4 PM"),
+            walkAdviceAt(20.0, windyNow, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW).withoutCheck(),
+        )
     }
 
     @Test
@@ -391,9 +503,9 @@ class WalkAdvisorTest {
     fun `after sunset now isn't a great time even if the hour's icon still says day`() {
         // 4:35 PM: the 4 PM hour is still "01d", but the sun set at 4:31.
         val slots = listOf(slot("4 PM", 20.0, 0, epoch = t0), slot("5 PM", 20.0, 0, epoch = t0 + 3600, icon = "01n"))
-        assertEquals(WalkRating.GREAT, walkAdviceAt(20.0, slots, nowEpochSeconds = t0)?.rating)
+        assertEquals(WalkRating.GREAT, walkAdviceAt(20.0, slots, nowEpochSeconds = t0, utcOffsetSeconds = 0)?.rating)
 
-        val dark = walkAdviceAt(20.0, slots, nowEpochSeconds = t0, darkNow = true)
+        val dark = walkAdviceAt(20.0, slots, nowEpochSeconds = t0, darkNow = true, utcOffsetSeconds = 0)
         assertNotEquals(WalkRating.GREAT, dark?.rating)
         assertNull(dark?.outlook)
     }
@@ -456,13 +568,13 @@ class WalkAdvisorTest {
         return if (m.groupValues[2] == "P") h + 12 else h
     }
 
-    /** [walkAdviceFor] at a fixed time unless a test gives one, so nothing depends on the clock. */
+    /** [walkAdviceFor], with the time and offset each test gives, as the real function takes them. */
     private fun walkAdviceAt(
         currentFeelsLikeC: Double,
         upcoming: List<HourlySlot>,
         thresholds: PetWeatherThresholds = PetWeatherThresholds.DEFAULT,
-        utcOffsetSeconds: Int = 0,
-        nowEpochSeconds: Long = FIXED_NOW,
+        utcOffsetSeconds: Int,
+        nowEpochSeconds: Long,
         conditionNow: String? = null,
         windForceNow: WindForce? = null,
         gustForceNow: WindForce? = null,
@@ -488,15 +600,20 @@ class WalkAdvisorTest {
             rainEnd,
         )
 
+    @Test
+    fun `morning is the city's morning`() {
+        val slots = listOf(slot("2 PM", 18.0, 0, epoch = FIXED_NOW))
+        // 2 PM in UTC is 6 AM in Los Angeles and 11 PM in Tokyo.
+        assertFalse(walkAdviceAt(18.0, slots, utcOffsetSeconds = 0, nowEpochSeconds = FIXED_NOW)!!.isMorning)
+        assertTrue(walkAdviceAt(18.0, slots, utcOffsetSeconds = -8 * 3_600, nowEpochSeconds = FIXED_NOW)!!.isMorning)
+        assertFalse(walkAdviceAt(18.0, slots, utcOffsetSeconds = 9 * 3_600, nowEpochSeconds = FIXED_NOW)!!.isMorning)
+    }
+
     private companion object {
         // Thu 1 Jan 2026, 2 PM UTC: afternoon, so isMorning is false.
         const val FIXED_NOW = 1_767_276_000L
     }
 }
 
-/**
- * The advice without the verdict behind it, to compare with an expected rating and time. Without
- * isMorning too: it comes from the clock when the test runs, as these calls don't pass
- * nowEpochSeconds, so comparing it failed before noon UTC. The headline tests set the time.
- */
-private fun WalkAdvice?.withoutCheck(): WalkAdvice? = this?.copy(now = WalkCheck.CLEAR, isMorning = false)
+/** The advice without the verdict behind it, to compare with an expected rating and time. */
+private fun WalkAdvice?.withoutCheck(): WalkAdvice? = this?.copy(now = WalkCheck.CLEAR)

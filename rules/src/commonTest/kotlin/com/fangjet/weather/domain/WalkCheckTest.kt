@@ -147,14 +147,6 @@ class WalkCheckTest {
         assertEquals(WalkReason.Wind(WindForce.STORM), check(slot(airBand = 3, wind = 26.0)).reason)
     }
 
-    // --- the walk card ---
-
-    private fun advice(
-        slots: List<HourlySlot>,
-        feelsLikeC: Double = 18.0,
-        conditionNow: String? = null,
-    ) = walkAdviceFor(feelsLikeC, slots, conditionNow = conditionNow)
-
     // --- fixes from the 11-07 review ---
 
     @Test
@@ -164,7 +156,13 @@ class WalkCheckTest {
         assertEquals(WalkLevel.GREAT, check(slot(wind = 19.0), windForceNow = WindForce.GENTLE_BREEZE).level)
         assertEquals(
             WalkRating.DANGER,
-            walkAdviceFor(18.0, listOf(slot(wind = 26.0)), windForceNow = WindForce.HURRICANE)?.rating,
+            walkAdviceFor(
+                18.0,
+                listOf(slot(wind = 26.0)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = start,
+                windForceNow = WindForce.HURRICANE,
+            )?.rating,
         )
     }
 
@@ -189,6 +187,7 @@ class WalkCheckTest {
     ) = walkAdviceFor(
         18.0,
         listOf(now.copy(epochSeconds = start), later.copy(epochSeconds = start + hours * 3600L)),
+        utcOffsetSeconds = 0,
         nowEpochSeconds = start,
         conditionNow = conditionNow,
         hasDog = hasDog,
@@ -212,10 +211,16 @@ class WalkCheckTest {
         assertEquals(WalkWarning.Storms("6 PM"), aheadAdvice(slot("6 PM", rain = 80, icon = "11d"), hours = 6).warning)
         val late = start + 10 * 3600L
         val overnight =
-            walkAdviceFor(18.0, listOf(slot(epoch = late), slot("1 AM", wind = 35.0, epoch = late + 3 * 3600L)), nowEpochSeconds = late)
+            walkAdviceFor(
+                18.0,
+                listOf(slot(epoch = late), slot("1 AM", wind = 35.0, epoch = late + 3 * 3600L)),
+                utcOffsetSeconds = 0,
+                nowEpochSeconds = late,
+            )
         assertEquals(WalkWarning.Hurricane("1 AM"), overnight?.warning)
         // An hour without a time never counts.
-        val untimed = walkAdviceFor(18.0, listOf(slot(epoch = start), slot("4 PM", wind = 35.0)), nowEpochSeconds = start)
+        val untimed =
+            walkAdviceFor(18.0, listOf(slot(epoch = start), slot("4 PM", wind = 35.0)), utcOffsetSeconds = 0, nowEpochSeconds = start)
         assertNull(untimed?.warning)
     }
 
@@ -304,6 +309,8 @@ class WalkCheckTest {
                 hourlySlots = listOf(slot(epoch = start), slot("4 PM", epoch = start + 3600)),
             )
         assertEquals(WalkRating.DANGER, walkAdviceForReading(reading, listOf(day), default, start)?.rating)
+        // Noon UTC is 6 AM in Austin: morning by the reading's offset, not UTC's.
+        assertTrue(walkAdviceForReading(reading, listOf(day), default, start)!!.isMorning)
         assertNull(walkAdviceForReading(reading, emptyList(), default, start))
     }
 
