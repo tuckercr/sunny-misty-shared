@@ -9,6 +9,7 @@ import com.fangjet.weather.util.isDarkAt
 import com.fangjet.weather.util.localDate
 import com.fangjet.weather.util.localDateTime
 import com.fangjet.weather.util.nextRain
+import com.fangjet.weather.util.rainStop
 import com.fangjet.weather.util.rainingNow
 import com.fangjet.weather.util.windForce
 import com.fangjet.weather.util.withRainNow
@@ -357,8 +358,8 @@ fun walkAdviceForReading(
         gustForceNow = weather.windGust?.let { windForce(it, weather.units) },
         sunsetEpochSeconds = today.sunsetEpoch,
         rainStart = rainStart,
-        // When that rain stops again, for "Good again …" after it.
-        rainEnd = rainStart?.let { (nextRain(quarters, it.epochSeconds) as? NextRain.Stopping)?.epochSeconds },
+        // When that rain stops again, for "Good again …" after it, even with few quarters left.
+        rainEnd = rainStart?.let { rainStop(quarters, it.epochSeconds) },
         darkNow = today.isDarkAt(nowEpochSeconds),
         hasDog = hasDog,
     )

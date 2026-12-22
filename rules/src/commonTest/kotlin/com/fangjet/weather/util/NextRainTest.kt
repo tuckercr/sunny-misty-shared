@@ -35,6 +35,19 @@ class NextRainTest {
     }
 
     @Test
+    fun `the stop after rain starts is found even with few quarters left`() {
+        // Only 3 quarters from the start: too few for nextRain, but the last is dry.
+        val left = quarters(0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.0)
+        assertEquals(null, nextRain(left, start + 5 * 900))
+        assertEquals(start + 7 * 900, rainStop(left, start + 5 * 900))
+        // Wet to the end of what's left: no stop.
+        assertEquals(null, rainStop(quarters(0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5), start + 5 * 900))
+        // With the whole 2 hours left, the same stop nextRain gives.
+        val full = quarters(0.5, 0.5, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0)
+        assertEquals((nextRain(full, start) as NextRain.Stopping).epochSeconds, rainStop(full, start))
+    }
+
+    @Test
     fun `wet now stops at the first 30 dry minutes not a short gap`() {
         // A 15-minute gap at quarter 2, then dry from quarter 4.
         assertEquals(NextRain.Stopping(start + 4 * 900, false), nextRain(quarters(0.5, 0.5, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0), start))
