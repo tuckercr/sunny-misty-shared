@@ -38,7 +38,7 @@ fun List<DayForecast>.dayOf(
  * The UTC offset an hour was grouped at, from its own local hour: [utcOffsetSeconds] moved by the
  * hour or two a clock change put between them. Without a local hour, [utcOffsetSeconds].
  */
-private fun dayOffset(
+internal fun dayOffset(
     epochSeconds: Long,
     localHour: Int?,
     utcOffsetSeconds: Int,

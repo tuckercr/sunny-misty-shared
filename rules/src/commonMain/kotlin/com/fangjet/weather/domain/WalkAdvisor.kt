@@ -4,6 +4,7 @@ import com.fangjet.weather.util.METERS_PER_SECOND_PER_MPH
 import com.fangjet.weather.util.NEXT_RAIN_LOOKAHEAD_SECONDS
 import com.fangjet.weather.util.NextRain
 import com.fangjet.weather.util.WindForce
+import com.fangjet.weather.util.dayOffset
 import com.fangjet.weather.util.fromCurrentSlot
 import com.fangjet.weather.util.isDarkAt
 import com.fangjet.weather.util.localDate
@@ -344,11 +345,16 @@ fun walkAdviceForReading(
     val today = weather.withSunTimesToday(nowEpochSeconds)
     val quarters = forecast.firstOrNull()?.quarterHours.orEmpty()
     val rainStart = nextRain(quarters, nowEpochSeconds) as? NextRain.Starting
+    val slots = slotsForWalk(forecast, nowEpochSeconds)
+    // The offset in force now, from the hour under way's own local hour: a reading cached before a
+    // clock change keeps the old offset, which would put "morning" and "tomorrow" an hour out.
+    val underWay = slots.firstOrNull()?.takeIf { (it.epochSeconds ?: Long.MAX_VALUE) <= nowEpochSeconds }
+    val offsetNow = underWay?.epochSeconds?.let { dayOffset(it, underWay.localHour, weather.offsetSeconds) } ?: weather.offsetSeconds
     return walkAdviceFor(
         weather.units.toCelsius(weather.feelsLike),
-        slotsForWalk(forecast, nowEpochSeconds),
+        slots,
         thresholds,
-        utcOffsetSeconds = weather.offsetSeconds,
+        utcOffsetSeconds = offsetNow,
         nowEpochSeconds = nowEpochSeconds,
         // Rain the 15-minute forecast has falling now counts as raining now, as the hero shows it.
         // Only the condition is read here, so the words don't matter.
