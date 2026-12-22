@@ -88,3 +88,6 @@ package at the local checkout, whose `Package.swift` uses the XCFramework built 
 builds and zips the XCFramework, tags a commit whose `Package.swift` points at it (which the iOS app
 resolves by version), attaches the zip to a GitHub Release, and publishes the JVM library to GitHub
 Packages last. If it fails after the tag is pushed, delete the tag and release and run it again.
+Versions follow semantic versioning, and a change that breaks callers' source (removing a parameter
+or a default) is a major version: on the JVM, code compiled against the old version would still link
+but get placeholder values (0 for a time) where the default used to be.

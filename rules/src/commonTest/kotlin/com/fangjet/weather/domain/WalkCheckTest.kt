@@ -147,14 +147,6 @@ class WalkCheckTest {
         assertEquals(WalkReason.Wind(WindForce.STORM), check(slot(airBand = 3, wind = 26.0)).reason)
     }
 
-    // --- the walk card ---
-
-    private fun advice(
-        slots: List<HourlySlot>,
-        feelsLikeC: Double = 18.0,
-        conditionNow: String? = null,
-    ) = walkAdviceFor(feelsLikeC, slots, utcOffsetSeconds = 0, nowEpochSeconds = start, conditionNow = conditionNow)
-
     // --- fixes from the 11-07 review ---
 
     @Test
@@ -317,6 +309,8 @@ class WalkCheckTest {
                 hourlySlots = listOf(slot(epoch = start), slot("4 PM", epoch = start + 3600)),
             )
         assertEquals(WalkRating.DANGER, walkAdviceForReading(reading, listOf(day), default, start)?.rating)
+        // Noon UTC is 6 AM in Austin: morning by the reading's offset, not UTC's.
+        assertTrue(walkAdviceForReading(reading, listOf(day), default, start)!!.isMorning)
         assertNull(walkAdviceForReading(reading, emptyList(), default, start))
     }
 
