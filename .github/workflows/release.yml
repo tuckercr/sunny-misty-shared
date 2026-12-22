@@ -1,12 +1,16 @@
 name: Release
 
-# Run by hand with the new version. Publishes the JVM library to GitHub Packages for the Android
-# app, and the XCFramework as a GitHub Release asset for the iOS app's Swift package.
+# Run by hand from main with the new version. Publishes the XCFramework as a GitHub Release asset
+# for the iOS app's Swift package, then the JVM library to GitHub Packages for the Android app.
+#
+# The order keeps a failed run recoverable: nothing outside this run changes until the XCFramework
+# is built, and GitHub Packages, which can't take the same version twice, comes last. If a run
+# fails after the tag is pushed, delete the tag and the release (draft or not) and run it again.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version, like 1.0.0'
+        description: 'Version, like 1.0.0 (no "v")'
         required: true
 
 permissions:
@@ -19,7 +23,23 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
     steps:
+      - name: Check the version and the branch
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.2.3, without a v: got '$VERSION'"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Release from main, not $GITHUB_REF"
+            exit 1
+          fi
       - uses: actions/checkout@v4
+      - name: Check the version isn't released yet
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists"
+            exit 1
+          fi
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -27,17 +47,13 @@ jobs:
           distribution: 'temurin'
           cache: gradle
       - name: Test
-        run: ./gradlew allTests -PrulesVersion=$VERSION
-      - name: Publish to GitHub Packages
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository -PrulesVersion=$VERSION
+        run: ./gradlew allTests "-PrulesVersion=$VERSION"
       - name: Build and zip the XCFramework
         run: |
-          ./gradlew :rules:assembleSunnyMistyRulesReleaseXCFramework -PrulesVersion=$VERSION
+          ./gradlew :rules:assembleSunnyMistyRulesReleaseXCFramework "-PrulesVersion=$VERSION"
           cd rules/build/XCFrameworks/release
           zip -qry "$GITHUB_WORKSPACE/SunnyMistyRules.xcframework.zip" SunnyMistyRules.xcframework
-      - name: Tag a commit whose Package.swift points at the zip
+      - name: Commit a Package.swift that points at the zip
         # main keeps the local-path Package.swift for development; the tag's points at the release
         # asset, which is what the iOS app resolves.
         run: |
@@ -54,8 +70,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Release: $VERSION"
           git tag "v$VERSION"
-          git push origin "v$VERSION"
-      - name: Create the GitHub Release
+      - name: Push the tag and create the GitHub Release
+        # A draft until the asset is attached, so a published release never lacks its zip.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "v$VERSION" SunnyMistyRules.xcframework.zip --title "$VERSION" --generate-notes
+        run: |
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" SunnyMistyRules.xcframework.zip --draft --title "$VERSION" --generate-notes
+          gh release edit "v$VERSION" --draft=false
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository "-PrulesVersion=$VERSION"

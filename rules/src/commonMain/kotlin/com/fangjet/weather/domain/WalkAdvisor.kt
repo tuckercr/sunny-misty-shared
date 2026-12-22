@@ -351,7 +351,8 @@ fun walkAdviceForReading(
         utcOffsetSeconds = weather.offsetSeconds,
         nowEpochSeconds = nowEpochSeconds,
         // Rain the 15-minute forecast has falling now counts as raining now, as the hero shows it.
-        conditionNow = weather.withRainNow(forecast, nowEpochSeconds).conditionMain,
+        // Only the condition is read here, so the words don't matter.
+        conditionNow = weather.withRainNow(forecast, nowEpochSeconds) { "" }.conditionMain,
         windForceNow = windForce(weather.windSpeed, weather.units),
         gustForceNow = weather.windGust?.let { windForce(it, weather.units) },
         sunsetEpochSeconds = today.sunsetEpoch,

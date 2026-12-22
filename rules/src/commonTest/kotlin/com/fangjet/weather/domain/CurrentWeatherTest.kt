@@ -5,6 +5,7 @@ import kotlinx.datetime.offsetIn
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.time.Clock
 
@@ -18,7 +19,12 @@ class CurrentWeatherTest {
 
     @Test
     fun `cache written before the offset existed falls back to the device zone not UTC`() {
-        val old = json.encodeToString(CurrentWeather.serializer(), weather()).replace(",\"utcOffsetSeconds\":null", "")
+        // A reading as caches before the offset wrote it: no utcOffsetSeconds key at all.
+        val old =
+            json
+                .encodeToString(CurrentWeather.serializer(), weather(utcOffsetSeconds = 3_600))
+                .replace(",\"utcOffsetSeconds\":3600", "")
+        assertFalse("utcOffsetSeconds" in old)
         val decoded = json.decodeFromString(CurrentWeather.serializer(), old)
 
         assertNull(decoded.utcOffsetSeconds)
@@ -49,4 +55,11 @@ class CurrentWeatherTest {
             units = WeatherUnits.METRIC,
             utcOffsetSeconds = utcOffsetSeconds,
         )
+
+    @Test
+    fun `an offset no zone uses counts as unknown`() {
+        val deviceOffset = weather().offsetSeconds
+        assertEquals(deviceOffset, weather(utcOffsetSeconds = 90_000).offsetSeconds)
+        assertEquals(50_400, weather(utcOffsetSeconds = 50_400).offsetSeconds)
+    }
 }

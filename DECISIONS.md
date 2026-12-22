@@ -21,8 +21,15 @@ themes and the review policy. These are the differences, and what the shared cod
 | 12 | Theme JSON `null` captions or decorations | treated as missing | theme skipped | fixed: kept, as iOS |
 | 13 | Theme colour `"#-12345"` | rejected | accepted | fixed: rejected, as iOS |
 | 14 | Pet mood for a forecast hour | `PetMood.forHour` | current reading only | added: `petMoodForHour` |
+| 15 | Theme colour `"#+12345"` | accepted | accepted | rejected: a colour is six hex digits, nothing else |
+| 16 | Theme JSON `"month": 10.0` | accepted (Foundation) | rejected | rejected on both: whole numbers only |
+| 17 | Old forecast without hour times, finding today | label in the phone's locale | label in the phone's locale | unchanged: each app passes the label it wrote (`legacyLabel`) |
+| 18 | A day across a clock change in a cached forecast | the reading's offset | the reading's offset | fixed on both: each day is read at the offset its own hours carry |
+| 19 | Rain stopping at the 2-hour window's last quarter | stops, even when later quarters are wet | same | fixed on both: the quarter after the window counts when the forecast has it |
+| 20 | Wind from a negative angle | crash (index -1) | wrong point | fixed on both: any angle gives a compass point |
+| 21 | Offset beyond ±18 h (corrupt data) | phone's zone | thrown | unknown, so the phone's offset; clamped where a day is read |
 
-`DecisionsTest` has a test for each fix. Not rule differences, so they stay in the apps: Remote Config parsing of junk numbers and switches
+`DecisionsTest`, `ForecastDaysTest`, `NextRainTest` and `DisplayedTest` have a test for each fix. Not rule differences, so they stay in the apps: Remote Config parsing of junk numbers and switches
 (iOS reads them as 0 or false, Android falls back to the default), the review prompt's install date,
 and iOS's debug theme override.
 

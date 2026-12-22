@@ -82,4 +82,18 @@ class NextRainTest {
         assertEquals(null, rainNow(forecast(quarters(0.0, 1.0, 1.0, 1.0)), start))
         assertEquals(null, rainNow(forecast(quarters(1.0, 1.0)), start))
     }
+
+    @Test
+    fun `a dry last quarter isn't a stop when the forecast after the window is wet`() {
+        // Wet for seven quarters, dry in the window's last, wet again just after it.
+        assertEquals(
+            NextRain.Continuing(false),
+            nextRain(quarters(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, 0.5), start),
+        )
+        // Dry after it too: it stops at the last quarter.
+        assertEquals(
+            NextRain.Stopping(start + 7 * 900, false),
+            nextRain(quarters(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0), start),
+        )
+    }
 }

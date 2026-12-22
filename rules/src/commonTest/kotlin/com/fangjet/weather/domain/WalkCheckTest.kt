@@ -273,6 +273,7 @@ class WalkCheckTest {
         val reading =
             CurrentWeather(
                 cityName = "Austin",
+                utcOffsetSeconds = -6 * 3_600,
                 conditionMain = "Clear",
                 description = "Clear sky",
                 iconCode = "01d",

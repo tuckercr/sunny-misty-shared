@@ -12,6 +12,29 @@ group = "com.fangjet.sunnymisty"
 // The release workflow passes -PrulesVersion=1.2.3; local builds are a snapshot.
 version = providers.gradleProperty("rulesVersion").getOrElse("0.1.0-SNAPSHOT")
 
+// RulesVersion.NAME, from the version being built, so each app can log the rules it runs.
+val generateRulesVersion by tasks.registering {
+    val outputDir = layout.buildDirectory.dir("generated/rulesVersion/kotlin")
+    val rulesVersion = version.toString()
+    inputs.property("rulesVersion", rulesVersion)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get().file("com/fangjet/weather/domain/RulesVersion.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.fangjet.weather.domain
+            |
+            |/** The shared rules' version, from the build, so each app can log which one it runs. */
+            |object RulesVersion {
+            |    const val NAME = "$rulesVersion"
+            |}
+            |
+            """.trimMargin(),
+        )
+    }
+}
+
 kotlin {
     // The Android app uses the JVM build: the rules need nothing from Android.
     jvm {
@@ -32,6 +55,9 @@ kotlin {
     }
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateRulesVersion)
+        }
         commonMain.dependencies {
             implementation(libs.kotlinx.serialization.json)
             api(libs.kotlinx.datetime)
@@ -39,6 +65,12 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+    }
+}
+
+ktlint {
+    filter {
+        exclude { it.file.path.contains("/build/generated/") }
     }
 }
 
