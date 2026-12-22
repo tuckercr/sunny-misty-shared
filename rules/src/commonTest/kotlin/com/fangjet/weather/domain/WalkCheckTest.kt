@@ -308,6 +308,52 @@ class WalkCheckTest {
     }
 
     @Test
+    fun `advice for a reading cached before a clock change uses the offset in force now`() {
+        // London, cached on Sat 25 Oct 2025 in BST (UTC+1); now it's Sun 26 Oct at 11:30 GMT.
+        val reading =
+            CurrentWeather(
+                cityName = "London",
+                utcOffsetSeconds = 3_600,
+                conditionMain = "Clear",
+                description = "Clear sky",
+                iconCode = "01d",
+                temperature = 12.0,
+                feelsLike = 12.0,
+                tempMin = 8.0,
+                tempMax = 14.0,
+                humidityPercent = 60,
+                pressureHpa = 1013,
+                windSpeed = 2.0,
+                windDeg = 90,
+                visibilityMeters = 10_000,
+                cloudPercent = 0,
+                units = WeatherUnits.METRIC,
+            )
+        val now = 1_761_478_200L
+        val hour = now - 1_800
+        val day =
+            DayForecast(
+                dateLabel = "Sun, Oct 26",
+                conditionMain = "Clear",
+                description = "clear",
+                iconCode = "01d",
+                temperature = 12.0,
+                feelsLike = 12.0,
+                tempMin = 8.0,
+                tempMax = 14.0,
+                units = WeatherUnits.METRIC,
+                // The hour under way is 11 AM in London's own time, as the forecast grouped it.
+                hourlySlots =
+                    listOf(
+                        slot("11 AM", epoch = hour).copy(localHour = 11),
+                        slot("12 PM", epoch = hour + 3_600).copy(localHour = 12),
+                    ),
+            )
+        // 11:30 is morning; by the cached offset it would be 12:30.
+        assertTrue(walkAdviceForReading(reading, listOf(day), default, now)!!.isMorning)
+    }
+
+    @Test
     fun `the walk card shows with a dog and a danger warning for everyone`() {
         assertTrue(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), hasDog = true, walkCardEnabled = true))
         assertFalse(walkCardShown(WalkAdvice(WalkRating.OKAY, "4 PM"), hasDog = true, walkCardEnabled = false))
