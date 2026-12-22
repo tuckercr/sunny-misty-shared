@@ -13,7 +13,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "SunnyMistyRules",
-            path: "rules/build/XCFrameworks/release/SunnyMistyRules.xcframework"
+            url: "https://github.com/tuckercr/sunny-misty-shared/releases/download/v1.0.0/SunnyMistyRules.xcframework.zip",
+            checksum: "96a9a1b741f68c80ec48dc5de700a8c378031be56b44c34ff6e51f461e15aa2c"
         ),
     ]
 )
